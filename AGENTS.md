@@ -42,7 +42,7 @@ Local dependencies use `repository: file://../<name>`.
 
 - Configure applications through environment variables, usually defined in `templates/_environment.tpl` with the application's prefix (e.g. `HONU_`, `QD_`). Confirm names, defaults and required settings against the application's source **at the release tag you are deploying**.
 - Do not hard code secrets. Let sensitive settings come from an existing secret, following the `{value: "", secretKeyRef: null}` pattern in `charts/quarterdeck/values.yaml`.
-- Ingresses are Traefik `IngressRoute` objects, not Kubernetes `Ingress` objects.
+- Ingresses are Traefik `IngressRoute` objects, not Kubernetes `Ingress` objects. Charts from the scaffold can use a Gateway API `HTTPRoute` instead.
 - Use `pod.annotations`, `pod.labels`, `pod.securityContext` and `containers.securityContext` in values.
 - Fail at render time, with `required` or `fail`, when a missing or inconsistent value would stop the application from starting.
 - Document each new value with a comment in `values.yaml`.

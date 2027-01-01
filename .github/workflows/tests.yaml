@@ -65,4 +65,7 @@ jobs:
             scaffold=$(basename "$dir")
             scripts/create.sh "$scaffold" "check-$scaffold"
             ct lint --charts "charts/check-$scaffold" --check-version-increment=false
+            # The CI values use the IngressRoute, so render the alternative too.
+            helm template test "charts/check-$scaffold" \
+              --set 'httpRoute.enabled=true,httpRoute.parentRefs[0].name=gateway' > /dev/null
           done

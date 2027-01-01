@@ -80,7 +80,7 @@ Some key differences:
 
 - Inclusion of a `global` values object
 - Use of `pod.annotations` instead of `podAnnotations` etc.
-- Use of a Traefik ingress instead of an httproute.
+- A Traefik `IngressRoute` instead of an `Ingress`, or a Gateway API `HTTPRoute` (enable one of the two).
 - Removal of the `hpa.yaml` and serviceaccount.yaml` templates
 - Updates to the `NOTES.txt` template
 - Use of an `app` configuration dictionary for application specific values

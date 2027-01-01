@@ -11,7 +11,7 @@ envFrom:
     name: {{ include "<CHARTNAME>.configMapName" . }}
 env:
   - name: {{ include "<CHARTNAME>.envvar" (list "DATABASE_URL" .) }}
-    {{ include "valueFromSecret" (list .Values.app.database.URL .) | nindent 4 }}
+    {{ include "<CHARTNAME>.valueFromSecret" (list .Values.app.database.URL .Values.secrets.databaseURL.secretKey .) | nindent 4 }}
   {{- if .Values.regioninfo.enabled }}
   {{- $configMap := default "region-info" .Values.regioninfo.configMap }}
   {{- range list "ID" "NAME" "COUNTRY" "CLOUD" "ZONE" "CLUSTER" }}
@@ -40,17 +40,23 @@ becomes "SCENARIO_DATABASE_URL". Call it with the variable name and the root con
 {{- end -}}
 
 {{/*
-Defines a secret key reference for the environment variable or the value if specified.
+Sets an environment variable from a {value, secretKeyRef} setting: the value if set,
+and otherwise a Secret key. The secretKeyRef may be null or give only a name or a key;
+the Secret is then the one named for the release, and the key the one passed in.
+
+{{ include "<CHARTNAME>.valueFromSecret" (list .Values.app.setting "DEFAULT_KEY" .) }}
 */}}
-{{- define "valueFromSecret" -}}
-{{- $ := index . 1 -}}
-{{- $ref := index . 0 -}}
-{{- if $ref.value -}}
-value: {{ $ref.value | quote }}
+{{- define "<CHARTNAME>.valueFromSecret" -}}
+{{- $setting := index . 0 -}}
+{{- $defaultKey := index . 1 -}}
+{{- $ := index . 2 -}}
+{{- if $setting.value -}}
+value: {{ $setting.value | quote }}
 {{- else -}}
+{{- $ref := $setting.secretKeyRef | default dict -}}
 valueFrom:
   secretKeyRef:
-    name: {{ $ref.secretKeyRef.name | default (include "<CHARTNAME>.fullname" $ ) }}
-    key: {{ $ref.secretKeyRef.key }}
+    name: {{ $ref.name | default (include "<CHARTNAME>.fullname" $) }}
+    key: {{ $ref.key | default $defaultKey }}
 {{- end -}}
 {{- end -}}

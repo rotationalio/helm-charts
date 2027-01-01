@@ -15,4 +15,8 @@ data:
   {{ include "<CHARTNAME>.envvar" (list "LOG_LEVEL" .) }}: {{ (default "info" (default .Values.global.logging.level .Values.app.logging.level)) | quote }}
   {{ include "<CHARTNAME>.envvar" (list "CONSOLE_LOG" .) }}: {{ (default "false" (default .Values.global.logging.console .Values.app.logging.console)) | quote }}
   {{ include "<CHARTNAME>.envvar" (list "BIND_ADDR" .) }}: ":{{ .Values.service.port }}"
+  {{ include "<CHARTNAME>.envvar" (list "TELEMETRY_ENABLED" .) }}: {{ .Values.app.telemetry.enabled | quote }}
+  {{- with .Values.app.telemetry.serviceAddr }}
+  GIMLET_OTEL_SERVICE_ADDR: {{ . | quote }}
+  {{- end }}
 {{- end -}}
