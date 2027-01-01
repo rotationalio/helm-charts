@@ -4,7 +4,9 @@ genoa:
     secretName: endeavor-admin-credentials
   commands:
   - kind: EnsureDatabase
+    args: {}
   - kind: JWKSRotation
+    args: {}
   - kind: CofferRotation
     args:
       namespaces:

@@ -1,0 +1,104 @@
+# Stand-ins for what the charts' ci/all-values.yaml files expect in a cluster.
+# Every value is a placeholder for a throwaway cluster. Do not add real
+# credentials. setup.sh generates the values that need private keys.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          env:
+            - name: POSTGRES_PASSWORD
+              value: placeholder
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+---
+# genoa
+apiVersion: v1
+kind: Secret
+metadata:
+  name: endeavor-admin-credentials
+stringData:
+  databaseURL: postgres://postgres:placeholder@postgres:5432/postgres?sslmode=disable
+---
+# endeavor
+apiVersion: v1
+kind: Secret
+metadata:
+  name: admin-database-credentials
+stringData:
+  databaseURL: postgres://postgres:placeholder@postgres:5432/postgres?sslmode=disable
+---
+# quarterdeck (which only supports SQLite)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: quarterdeck-database-credentials
+stringData:
+  database-url: sqlite3:////data/db/quarterdeck.db
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: quarterdeck-sendgrid-credentials
+stringData:
+  sendgrid-api-key: SG.placeholder
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: quarterdeck-superuser-credentials
+stringData:
+  superuserName: CI Superuser
+  superuserEmail: superuser@example.com
+  superuserPassword: Placeholder-Passw0rd-for-CI!
+  forceSuperuserPassword: "false"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ci-welcome-emails
+data:
+  welcome.txt: Welcome to {{ .AppName }}
+  welcome.html: <p>Welcome to {{ .AppName }}</p>
+---
+# rotational-api
+apiVersion: v1
+kind: Secret
+metadata:
+  name: rotational-api
+stringData:
+  adminUsername: admin
+  adminPassword: placeholder
+  sendgridAPIKey: SG.placeholder
+  hubspotAccessToken: placeholder
+  hubspotPortalID: "0"
+  hubspotContactFormID: placeholder
+  hubspotEndeavorFormID: placeholder
+  hubspotNewsletterFormID: placeholder
+  recaptchaProjectID: placeholder
+  recaptchaSecretKey: placeholder

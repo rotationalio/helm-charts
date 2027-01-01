@@ -53,11 +53,11 @@ endeavor:
 
 ## Full render reference
 
-`ci/full-template-values.yaml` sets every parent-chart value to concrete sample data for render review. It is for local/CI rendering, not production.
+`ci/full-template.yaml` sets every parent-chart value to concrete sample data for render review. It is for local rendering, not production; CI does not use it.
 
 ```bash
-helm template myrelease /Users/chris/Repositories/Rotational.io/helm-charts/charts/endeavor \
-  -f /Users/chris/Repositories/Rotational.io/helm-charts/charts/endeavor/ci/full-template-values.yaml \
+helm template myrelease charts/endeavor \
+  -f charts/endeavor/ci/full-template.yaml \
   --namespace rotational
 ```
 

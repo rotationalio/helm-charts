@@ -49,16 +49,12 @@ jobs:
       # Prerequisites that a real cluster already has, so they are not chart
       # dependencies: acme-linode needs cert-manager, and the charts with an
       # ingress need the Traefik resource types.
-      - name: Install cluster prerequisites
+      - name: Prepare the cluster
         if: steps.list-changed.outputs.changed == 'true'
-        run: |
-          helm install cert-manager oci://quay.io/jetstack/charts/cert-manager \
-            --version v1.22.0 --namespace cert-manager --create-namespace \
-            --set crds.enabled=true --wait
-          helm install traefik-crds traefik-crds \
-            --repo https://traefik.github.io/charts --version 1.18.0
+        run: .github/ci/setup.sh
 
       - name: Run chart-testing (install)
         if: steps.list-changed.outputs.changed == 'true'
-        # Library charts cannot be installed.
-        run: ct install --target-branch ${{ github.event.repository.default_branch }} --excluded-charts opentelemetry
+        # Library charts (opentelemetry) cannot be installed. imgtag downloads
+        # from a Google Cloud Storage bucket at startup, so it is only linted.
+        run: ct install --target-branch ${{ github.event.repository.default_branch }} --excluded-charts opentelemetry,imgtag --namespace charts-ci --helm-extra-args "--timeout 180s"

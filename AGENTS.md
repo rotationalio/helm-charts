@@ -15,6 +15,7 @@ charts/<name>/          one directory per chart
   README.md             usage and upgrade notes
 .github/workflows/      tests.yaml (pull requests), release.yaml (push to main)
 .github/pull_request_template.md
+.github/ci/             fixtures and setup script for the install test
 .github/dependabot.yml  weekly updates for the actions, which are pinned to commit SHAs
 cr.yaml                 chart-releaser configuration (charts are signed)
 artifacthub-repo.yml    Artifact Hub metadata
@@ -128,11 +129,13 @@ CI also installs changed charts in a `kind` cluster. **`ct install` and `helm in
 ```sh
 export KUBECONFIG="$(mktemp -d)/kubeconfig"
 kind create cluster --name charts-test --kubeconfig "$KUBECONFIG"
-# First install the cluster prerequisites, as in .github/workflows/tests.yaml
-ct install --charts charts/<name>
+.github/ci/setup.sh
+ct install --charts charts/<name> --namespace charts-ci
 kind delete cluster --name charts-test --kubeconfig "$KUBECONFIG"
 unset KUBECONFIG
 ```
+
+`.github/ci/setup.sh` installs cert-manager and the Traefik resource types, then creates Postgres and the placeholder Secrets that the `ci/all-values.yaml` files refer to (`.github/ci/fixtures.yaml`). It refuses to run outside a `kind` cluster. If a chart's CI values need a new Secret, add it there with a placeholder value. CI does not install `imgtag`, which needs a real Google Cloud Storage bucket.
 
 Run these in one shell so that `KUBECONFIG` stays set. A ready pod does not show that the application works: for behavior you changed, such as authentication or TLS, install with `helm install`, port forward and make requests.
 

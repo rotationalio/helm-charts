@@ -1,9 +1,10 @@
 global:
   origins:
-    - http://quarterdeck.svc.cluster.local
+    - http://ci-quarterdeck:8888
     - http://endeavor.svc.cluster.local
 
-  issuer: "http://quarterdeck.svc.cluster.local"
+  # The quarterdeck subchart service; endeavor waits for it before it is ready.
+  issuer: "http://ci-quarterdeck:8888"
 
 endeavor:
   origin: http://endeavor.svc.cluster.local
@@ -22,18 +23,24 @@ endeavor:
     requireFetchMode: true
     requireFetchDestination: true
 
+# genoa creates the database and writes its URL to a Secret named for
+# genoa.genoa.release, which endeavor then has to be told to read.
 secrets:
-  create: true
+  create: false
+  databaseURL:
+    secretName: ci-endeavor
 
 genoa:
   enabled: true
 
   genoa:
+    release: ci-endeavor
     adminDatabaseURL:
       secretName: admin-database-credentials
 
 quarterdeck:
   enabled: true
+  fullnameOverride: ci-quarterdeck
   quarterdeck:
     csrf:
       namespace: quarterdeck-ci
