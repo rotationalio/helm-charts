@@ -96,7 +96,7 @@ Versions that were already released stay in the chart repository.
 
 ## Checking charts
 
-CI uses Helm v4.1.0 and [chart-testing](https://github.com/helm/chart-testing) (`ct`). Run these from the repository root.
+CI uses Helm v4.3.3 and [chart-testing](https://github.com/helm/chart-testing) (`ct`). Run these from the repository root.
 
 ```sh
 # Add the repository CI uses, once
