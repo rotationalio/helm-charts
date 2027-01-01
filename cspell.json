@@ -25,6 +25,7 @@
     "habanero",
     "HMAC",
     "honu",
+    "hostnames",
     "HSTS",
     "httproute",
     "imgtag",
@@ -33,6 +34,7 @@
     "LOGRECORD",
     "mktemp",
     "mycompany",
+    "myip",
     "mypersonalsite",
     "myrelease",
     "mysecret",
@@ -52,7 +54,8 @@
     "subchart",
     "Subcharts",
     "syncwave",
-    "tunables"
+    "tunables",
+    "websecure"
   ],
   "patterns": [
     {
