@@ -1,0 +1,84 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "enableGlobDot": true,
+  "files": [
+    "**/*.md",
+    "**/*.txt",
+    "**/*.yaml",
+    "**/*.yml",
+    "**/*.tpl"
+  ],
+  "ignorePaths": [
+    ".git/**",
+    "charts/*/charts/**"
+  ],
+  "words": [
+    "APIKEY",
+    "artifacthub",
+    "BLRP",
+    "configmap",
+    "emberstack",
+    "fencedframe",
+    "geoping",
+    "habanero",
+    "HMAC",
+    "honu",
+    "HSTS",
+    "httproute",
+    "imgtag",
+    "kubeconfig",
+    "letsencrypt",
+    "LOGRECORD",
+    "mktemp",
+    "mycompany",
+    "mypersonalsite",
+    "myrelease",
+    "mysecret",
+    "nonroot",
+    "nosniff",
+    "prerendered",
+    "Referer",
+    "regioninfo",
+    "requestheader",
+    "rotationalio",
+    "rtnl",
+    "securitytxt",
+    "selfsigned",
+    "sendgrid",
+    "serviceaccount",
+    "subchart",
+    "Subcharts",
+    "syncwave",
+    "tunables"
+  ],
+  "patterns": [
+    {
+      "name": "YAMLComment",
+      "pattern": "/(?<=^|\\s)#.*$/gm"
+    },
+    {
+      "name": "TemplateComment",
+      "pattern": "/\\{\\{-?\\s*\\/\\*[\\s\\S]*?\\*\\/\\s*-?\\}\\}/g"
+    },
+    {
+      "name": "TemplateAction",
+      "pattern": "/\\{\\{[\\s\\S]*?\\}\\}/g"
+    }
+  ],
+  "overrides": [
+    {
+      "filename": "**/*.{yaml,yml,tpl}",
+      "includeRegExpList": [
+        "YAMLComment",
+        "TemplateComment"
+      ]
+    },
+    {
+      "filename": "**/NOTES.txt",
+      "ignoreRegExpList": [
+        "TemplateAction"
+      ]
+    }
+  ]
+}

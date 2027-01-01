@@ -1,0 +1,178 @@
+# Instructions for Agents
+
+This repository defines helm charts for deploying Rotational services to Kubernetes, published to <https://helm.rotational.dev>. Merging to `main` releases charts, so treat every change as something that will ship.
+
+## Repository layout
+
+```
+charts/<name>/          one directory per chart
+  Chart.yaml            chart version, appVersion, dependencies
+  Chart.lock            locked dependency versions (committed, if there are dependencies)
+  charts/               built dependency archives (*.tgz, ignored by git)
+  values.yaml           defaults, documented with comments
+  ci/all-values.yaml    values that ct uses to lint and install the chart
+  templates/            _helpers.tpl, _environment.tpl, workload, service, ingress, NOTES.txt
+  README.md             usage and upgrade notes
+.github/workflows/      tests.yaml (pull requests), release.yaml (push to main)
+.github/pull_request_template.md
+cr.yaml                 chart-releaser configuration (charts are signed)
+artifacthub-repo.yml    Artifact Hub metadata
+README.md               usage, chart index and developer guide
+cspell.json             spelling configuration and accepted words
+```
+
+Not every chart has every file.
+
+### Chart dependencies
+
+Local dependencies use `repository: file://../<name>`.
+
+| Chart | Used by |
+|---|---|
+| `opentelemetry` (library) | `beacon`, `endeavor`, `honu`, `quarterdeck` |
+| `quarterdeck` | `endeavor` |
+| `genoa` | `endeavor` |
+| `regioninfo` | `geoping` |
+
+## Conventions
+
+- Configure applications through environment variables, usually defined in `templates/_environment.tpl` with the application's prefix (e.g. `HONU_`, `QD_`). Confirm names, defaults and required settings against the application's source **at the release tag you are deploying**.
+- Do not hard code secrets. Let sensitive settings come from an existing secret, following the `{value: "", secretKeyRef: null}` pattern in `charts/quarterdeck/values.yaml`.
+- Ingresses are Traefik `IngressRoute` objects, not Kubernetes `Ingress` objects.
+- Use `pod.annotations`, `pod.labels`, `pod.securityContext` and `containers.securityContext` in values.
+- Fail at render time, with `required` or `fail`, when a missing or inconsistent value would stop the application from starting.
+- Document each new value with a comment in `values.yaml`.
+- `ct lint` checks YAML style: end `Chart.yaml` and values files with a newline, and put two spaces before a trailing comment.
+- Match the style of the chart you are editing. The developer guide in `README.md` prefers `global` and `app` value blocks and a ConfigMap for non-secret environment variables in new charts; many existing charts predate this.
+
+### Versioning
+
+`appVersion` is the application release without the `v` prefix, and is the default image tag. Check that the image tag exists before using it.
+
+Every change to a chart needs a new `version` in its `Chart.yaml`; CI rejects the pull request otherwise. The chart version does not need to match `appVersion`.
+
+The chart version describes changes to the chart, not to the application. A change is **breaking** when a `values.yaml` file written for the previous chart version no longer works, for example because a field was renamed or a new required value has no reasonable default. A breaking change in the application is not by itself a breaking change in the chart.
+
+Adding or removing a field in `values.yaml`, or updating a chart dependency, is not breaking if the previous file still works.
+
+| Change | Increment |
+|---|---|
+| Bug fix | patch |
+| Any other change that is not breaking: new templates, added or removed values, dependency updates | minor |
+| Breaking change | major |
+
+A released version is never republished.
+
+## Adding a chart
+
+1. Create `charts/<name>`. `README.md` describes `helm create -p scaffold`, but the scaffold starter is not in `main` (see pull request #34). Until it is, copy the structure of a similar chart and rename every reference to it, including template names such as `honu.fullname`.
+2. Fill in `Chart.yaml`: `name`, `description`, `type`, `version`, `appVersion`, `sources` and `maintainers`.
+3. Write `values.yaml`, the templates, `README.md` and `templates/NOTES.txt`.
+4. Add `ci/all-values.yaml` with enough values to install the chart in an empty cluster. It must not contain real credentials.
+5. Add the chart to the list in the root `README.md`.
+6. Run the checks below.
+
+## Removing a chart
+
+1. Check the dependency table above. Remove or replace the dependency in every chart that uses this one.
+2. Delete `charts/<name>`.
+3. Remove the chart from the list in the root `README.md` and from the dependency table.
+
+Versions that were already released stay in the chart repository.
+
+## Updating a chart
+
+1. Compare the application's configuration between the current `appVersion` and the new release: added, renamed, removed and newly required settings, plus changes to ports, probes, storage paths and data formats.
+2. Update the templates, `values.yaml`, `ci/all-values.yaml`, the chart's `README.md` and `templates/NOTES.txt`. Call out breaking changes and data migrations in the README and the pull request.
+3. Bump `version`, and `appVersion` if the application changed.
+4. If you changed a chart that others depend on, check each dependent in the table above. Its version range in `Chart.yaml` must allow the new version, and its lock file must be refreshed:
+
+   ```sh
+   helm dependency update charts/<dependent>
+   ```
+
+   Commit the new `Chart.lock` and bump the dependent's `version`. A stale lock fails CI with `can't get a valid version for dependency`.
+5. Run the checks below.
+
+## Checking charts
+
+CI uses Helm v4.1.0 and [chart-testing](https://github.com/helm/chart-testing) (`ct`). Run these from the repository root.
+
+```sh
+# Add the repository CI uses, once
+helm repo add rotational https://helm.rotational.dev
+
+# Build dependencies (charts with a Chart.lock)
+helm dependency build charts/<name>
+
+# Lint and render
+helm lint charts/<name> -f charts/<name>/ci/all-values.yaml
+helm template --debug test charts/<name> -f charts/<name>/ci/all-values.yaml
+
+# What CI lints: changed charts, version increments, YAML style and maintainers
+git fetch origin main
+ct list-changed --target-branch main
+ct lint --target-branch main
+```
+
+Omit `-f` for a chart without `ci/all-values.yaml`. Library charts (`opentelemetry`) can be linted but not rendered.
+
+`helm template` only renders the default paths. Also render with optional features turned on using `--set` (ingress, TLS, secret references), and read the output.
+
+### Install test
+
+CI also installs changed charts in a `kind` cluster. **`ct install` and `helm install` use your current kubectl context, which may be a shared or production cluster.** Use a throwaway cluster with its own kubeconfig:
+
+```sh
+export KUBECONFIG="$(mktemp -d)/kubeconfig"
+kind create cluster --name charts-test --kubeconfig "$KUBECONFIG"
+ct install --charts charts/<name>
+kind delete cluster --name charts-test --kubeconfig "$KUBECONFIG"
+unset KUBECONFIG
+```
+
+Run these in one shell so that `KUBECONFIG` stays set. A ready pod does not show that the application works: for behavior you changed, such as authentication or TLS, install with `helm install`, port forward and make requests.
+
+### Spelling
+
+[cspell](https://cspell.org) checks Markdown and text files, and the comments in YAML files and templates. Run it from the repository root:
+
+```sh
+cspell lint --no-progress
+```
+
+Do not pass file paths or `.`, which would also check files outside the configured list. To check only some files, name them, for example `cspell lint charts/<name>/README.md`.
+
+Fix misspellings. Add a correct word or identifier that `cspell` does not know to `words` in `cspell.json`. CI does not run this check, so run it before opening a pull request.
+
+## Documentation
+
+- Use `cspell` to ensure spelling is correct; maintain the `cspell.json` file for correct spellings of words or variable names that `cspell` does not recognize.
+- Lists in `cspell.json` should be ordered alphabetically.
+- Use the `readable-prose` skill for creating documentation, if it is available.
+- **Root `README.md`:** keep the "Available Charts" list current. Add a chart when you create it and remove it when you delete it. Put services under "Services" and charts used by other charts under "Subcharts (Tools)", each linking to the chart's `README.md`.
+- **Chart `README.md`:** every chart has one. Say what the chart deploys, how to install it, which values are required and which secrets must exist. Describe breaking changes and how to upgrade.
+- **`templates/NOTES.txt`:** Helm prints it after an install or upgrade. Tell the user how to reach the application, and warn about configuration that leaves it unusable. Update it when ingress, service, TLS or authentication settings change. Library charts do not need one.
+
+## Pull requests
+
+- Work on a branch; never push to `main`.
+- Fill in `.github/pull_request_template.md`, checking only what you did.
+- Confirm the `Lint and Test Charts` check passes with `gh pr checks --watch`.
+
+### Git and attribution
+
+- Don't stage or commit anything unless I explicitly ask you to. Saying "next step",
+  or running a skill whose purpose is to commit, counts as asking.
+- Never add attribution to commits, pull requests, or drafted text. That means no
+  "Generated with ..." footers and no Co-Authored-By trailers.
+- Never commit secrets such as `.env` files or local `*.db` databases.
+- All git commits must be signed; prompt the user to unlock the gpg agent if needed.
+
+## Improve these instructions
+
+Suggest improvements only when a task reveals a concrete, reusable gap or conflict.
+Explain the proposed change and ask before editing unless already requested. Otherwise
+stay silent: do not announce "no improvements," invent suggestions, or repeat guidance
+already captured here. Keep this general so that any local or remote agent can use it
+as a reference, no matter the provider.
