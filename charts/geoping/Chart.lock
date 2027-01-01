@@ -1,6 +1,6 @@
 dependencies:
 - name: regioninfo
   repository: file://../regioninfo
-  version: 1.2.0
-digest: sha256:dbe0e80fe6e8b0b55050c937f68f79f0b0a049407b3dcdaa73f4a0782cba3e19
-generated: "2027-01-01T12:10:52.103552-06:00"
+  version: 1.2.1
+digest: sha256:d1653b612f28300314fab2a7e69d2f29556004fa53c650a815729de38b22394a
+generated: "2027-01-01T14:10:21.286175-06:00"

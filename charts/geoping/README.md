@@ -48,7 +48,9 @@ curl http://localhost:8200/v1/status
 | `regioninfo.configMap` | `""` | Name of the ConfigMap, if it is not `region-info`. |
 | `regioninfo.install` | `false` | Create the ConfigMap from `regioninfo.info` using the [regioninfo](../regioninfo/README.md) subchart. |
 
-`regioninfo.install: true` is only safe for a first install. The subchart leaves the ConfigMap out of the manifest when it already exists, so the next `helm upgrade` deletes the ConfigMap that the install created, and new pods cannot start. Create the ConfigMap yourself if you expect to upgrade the release.
+With `regioninfo.install: true`, an existing ConfigMap that the release did not create is left unchanged. One that the release created is updated from `regioninfo.info` on upgrade and removed on uninstall.
+
+Geoping 1.5.0 and earlier delete the ConfigMap on the first `helm upgrade` after creating it. Upgrading to 1.5.1 keeps it, or creates it again if it is already gone.
 
 ## Ingress
 
