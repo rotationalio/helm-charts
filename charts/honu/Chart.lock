@@ -1,6 +1,6 @@
 dependencies:
 - name: opentelemetry
   repository: file://../opentelemetry
-  version: 1.0.1
-digest: sha256:53ebdca0a056d5bf5c5900a2b26552bd1b432c9ae083e86f710c0050b5a1259b
-generated: "2026-03-18T18:35:51.413917-05:00"
+  version: 1.0.2
+digest: sha256:7bd6d6916925ade1b6f9e0f5317050b456e9aa2ff54e251ee2a07a3623607d2b
+generated: "2027-01-01T11:03:13.210754-06:00"
