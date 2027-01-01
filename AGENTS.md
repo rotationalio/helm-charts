@@ -55,7 +55,7 @@ The scaffolds in `starters/` also depend on `telemetry` and `regioninfo`.
 
 `appVersion` is the application release without the `v` prefix, and is the default image tag. Check that the image tag exists before using it.
 
-Every change to a chart needs a new `version` in its `Chart.yaml`; CI rejects the pull request otherwise. The chart version does not need to match `appVersion`.
+Every change to a chart needs a new `version` in its `Chart.yaml`; CI rejects the pull request otherwise. This includes changes to the values files in its `ci/` directory: the release workflow also treats the chart as changed, and fails if it tries to publish an existing version. The chart version does not need to match `appVersion`.
 
 The chart version describes changes to the chart, not to the application. A change is **breaking** when a `values.yaml` file written for the previous chart version no longer works, for example because a field was renamed or a new required value has no reasonable default. A breaking change in the application is not by itself a breaking change in the chart.
 

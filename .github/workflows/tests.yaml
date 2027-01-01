@@ -55,8 +55,8 @@ jobs:
 
       - name: Run chart-testing (install)
         if: steps.list-changed.outputs.changed == 'true'
-        # Library charts (opentelemetry, telemetry) cannot be installed.
-        run: ct install --target-branch ${{ github.event.repository.default_branch }} --excluded-charts opentelemetry,telemetry --namespace charts-ci --helm-extra-args "--timeout 180s"
+        # Library charts (telemetry) cannot be installed.
+        run: ct install --target-branch ${{ github.event.repository.default_branch }} --excluded-charts telemetry --namespace charts-ci --helm-extra-args "--timeout 180s"
 
       # Scaffolds are not charts, so generate one from each to keep them working.
       - name: Lint charts generated from the scaffolds

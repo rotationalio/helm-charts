@@ -1,6 +1,7 @@
 # Values for `helm template` to exercise every key in charts/endeavor/values.yaml plus
-# opentelemetry (library subchart) and ingress.hostname (used by NOTES.txt). For local review only:
-# the name does not end in -values.yaml, so ct does not try to install it.
+# opentelemetry (read by the telemetry library subchart) and ingress.hostname (used
+# by NOTES.txt). For local review only: the name does not end in -values.yaml, so ct
+# does not try to install it.
 #
 # Usage (from helm-charts repo root, after `helm dependency build ./charts/endeavor`):
 #   helm template myrelease ./charts/endeavor -f ./charts/endeavor/ci/full-template.yaml

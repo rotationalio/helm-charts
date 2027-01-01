@@ -48,7 +48,6 @@ The key fingerprint is `6269 E722 CD46 D381 6B22  82F8 2746 0CFF 74C9 198B`.
 - [Genoa](charts/genoa/README.md)
 - [Region Info](charts/regioninfo/README.md)
 - [Telemetry](charts/telemetry/README.md)
-- [OpenTelemetry](charts/opentelemetry/README.md) (deprecated, use Telemetry)
 
 ## Debugging Templates
 
