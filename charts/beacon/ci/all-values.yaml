@@ -11,6 +11,10 @@ ingress:
     secretName: tls-certs
 
 beacon:
+  # Compass needs fixtures on the volume, which is empty in a new cluster.
+  compass:
+    enabled: false
+
   auth:
     authorizedUsers:
       value: "ciuser:cipass"

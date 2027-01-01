@@ -25,7 +25,8 @@ quarterdeck:
       secretKeyRef:
         name: quarterdeck-database-credentials
         key: database-url
-    readOnly: true
+    # Bootstrap writes the superuser to a new database.
+    readOnly: false
 
   securitytxt:
     create: true
@@ -40,7 +41,7 @@ quarterdeck:
   auth:
     jwks:
       secretKeyRef:
-        name: quarterdeck-jwks
+        name: ci-quarterdeck-jwks
         key: authKeys
 
   app:
@@ -52,7 +53,7 @@ quarterdeck:
     # welcomeEmail: chart defaults (welcome-email.defaults.yaml)
     welcomeEmail:
       create: false
-      configMap: "quarterdeck-welcome-emails"
+      configMap: "ci-welcome-emails"
 
   org:
     name: Acme, Inc.
@@ -96,7 +97,7 @@ quarterdeck:
 
 secrets:
   jwks:
-    secretRef: rotational-jwks
+    secretRef: ci-signing-keys
 
 opentelemetry:
   serviceName: guidelight

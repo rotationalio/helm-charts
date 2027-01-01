@@ -15,6 +15,8 @@ charts/<name>/          one directory per chart
   README.md             usage and upgrade notes
 .github/workflows/      tests.yaml (pull requests), release.yaml (push to main)
 .github/pull_request_template.md
+.github/ci/             fixtures and setup script for the install test
+.github/dependabot.yml  weekly updates for the actions, which are pinned to commit SHAs
 cr.yaml                 chart-releaser configuration (charts are signed)
 artifacthub-repo.yml    Artifact Hub metadata
 README.md               usage, chart index and developer guide
@@ -67,6 +69,7 @@ A released version is never republished.
 
 1. Create `charts/<name>`. `README.md` describes `helm create -p scaffold`, but the scaffold starter is not in `main` (see pull request #34). Until it is, copy the structure of a similar chart and rename every reference to it, including template names such as `honu.fullname`.
 2. Fill in `Chart.yaml`: `name`, `description`, `type`, `version`, `appVersion`, `sources` and `maintainers`.
+   Copy the `artifacthub.io/signKey` annotation from an existing chart.
 3. Write `values.yaml`, the templates, `README.md` and `templates/NOTES.txt`.
 4. Add `ci/all-values.yaml` with enough values to install the chart in an empty cluster. It must not contain real credentials.
 5. Add the chart to the list in the root `README.md`.
@@ -96,7 +99,7 @@ Versions that were already released stay in the chart repository.
 
 ## Checking charts
 
-CI uses Helm v4.1.0 and [chart-testing](https://github.com/helm/chart-testing) (`ct`). Run these from the repository root.
+CI uses Helm v4.3.3 and [chart-testing](https://github.com/helm/chart-testing) (`ct`). Run these from the repository root.
 
 ```sh
 # Add the repository CI uses, once
@@ -126,10 +129,13 @@ CI also installs changed charts in a `kind` cluster. **`ct install` and `helm in
 ```sh
 export KUBECONFIG="$(mktemp -d)/kubeconfig"
 kind create cluster --name charts-test --kubeconfig "$KUBECONFIG"
-ct install --charts charts/<name>
+.github/ci/setup.sh
+ct install --charts charts/<name> --namespace charts-ci
 kind delete cluster --name charts-test --kubeconfig "$KUBECONFIG"
 unset KUBECONFIG
 ```
+
+`.github/ci/setup.sh` installs cert-manager and the Traefik resource types, then creates Postgres and the placeholder Secrets that the `ci/all-values.yaml` files refer to (`.github/ci/fixtures.yaml`). It refuses to run outside a `kind` cluster. If a chart's CI values need a new Secret, add it there with a placeholder value. CI does not install `imgtag`, which needs a real Google Cloud Storage bucket.
 
 Run these in one shell so that `KUBECONFIG` stays set. A ready pod does not show that the application works: for behavior you changed, such as authentication or TLS, install with `helm install`, port forward and make requests.
 
@@ -153,6 +159,18 @@ Fix misspellings. Add a correct word or identifier that `cspell` does not know t
 - **Root `README.md`:** keep the "Available Charts" list current. Add a chart when you create it and remove it when you delete it. Put services under "Services" and charts used by other charts under "Subcharts (Tools)", each linking to the chart's `README.md`.
 - **Chart `README.md`:** every chart has one. Say what the chart deploys, how to install it, which values are required and which secrets must exist. Describe breaking changes and how to upgrade.
 - **`templates/NOTES.txt`:** Helm prints it after an install or upgrade. Tell the user how to reach the application, and warn about configuration that leaves it unusable. Update it when ingress, service, TLS or authentication settings change. Library charts do not need one.
+
+## Releases
+
+Merging to `main` runs `.github/workflows/release.yaml`. It packages and signs the charts that changed since the latest tag, creates a GitHub release for each and then adds them to `index.yaml` on the `gh-pages` branch. Its last step fails if any chart version on `main` is missing from the index.
+
+If a run fails after creating some releases, those versions are not in the index, and rerunning stops on the releases that already exist. Ask before deleting anything. To recover, delete each release the failed run created, with its tag, and rerun the workflow:
+
+```sh
+gh release delete <name>-<version> --cleanup-tag
+```
+
+Do not set `skip_existing`: a rerun would index the digest of a rebuilt package, which does not match the file already released. Never delete a release that is in the index.
 
 ## Pull requests
 

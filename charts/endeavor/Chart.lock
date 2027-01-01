@@ -1,12 +1,12 @@
 dependencies:
 - name: quarterdeck
   repository: file://../quarterdeck
-  version: 0.19.0
+  version: 0.20.0
 - name: genoa
   repository: file://../genoa
-  version: 1.4.0
+  version: 1.5.0
 - name: opentelemetry
   repository: file://../opentelemetry
-  version: 1.0.2
-digest: sha256:fbf115de395fee611ba8b85e66348dced7ee740bff8b9d69c66a95f5fbcc05a2
-generated: "2026-11-19T18:14:20.401054-10:00"
+  version: 1.1.0
+digest: sha256:e63ef485a13bc7778c585d59292bc406d337dbf2e0638ae3ed28e877582fc5ca
+generated: "2027-01-01T12:10:53.700808-06:00"

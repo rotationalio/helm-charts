@@ -3,12 +3,12 @@ name: beacon
 description: Rotational Beacon — billing, licenses, and deployment management (includes Compass API).
 
 type: application
-version: 0.2.0
+version: 0.3.0
 appVersion: "0.2.0"
 
 dependencies:
   - name: opentelemetry
-    version: ~1.0
+    version: ~1.1
     repository: file://../opentelemetry
 
 home: https://rotational.io
@@ -18,3 +18,8 @@ sources:
 maintainers:
   - name: rotationalio
     email: support@rotational.io
+
+annotations:
+  artifacthub.io/signKey: |
+    fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
+    url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
