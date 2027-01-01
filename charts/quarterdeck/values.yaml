@@ -247,14 +247,14 @@ quarterdeck:
       username: ""
       password:
         value: ""
-        secretKeyRef: null # { name: "", key: "" }
+        secretKeyRef: null  # { name: "", key: "" }
       useCRAMMD5: false
       poolSize: 2
 
     sendgrid:
       apiKey:
         value: ""
-        secretKeyRef: null # { name: "", key: "" }
+        secretKeyRef: null  # { name: "", key: "" }
 
     # Configuration for timeouts and retries when sending emails.
     backoff:
@@ -308,15 +308,15 @@ quarterdeck:
 secrets:
   create: false
 
-  # If specifing JWKS keys, then you must manually create a secret with the keys as
+  # If specifying JWKS keys, then you must manually create a secret with the keys as
   # files that will be mounted to the pods as specified below. NOTE: this secret must
   # match the reference in the quarterdeck.auth.jwks.secretKeyRef configuration.
-  # If setting the quarterdeck.auth.jwks.keys and the secrets.jwks.keyhs with create,
+  # If setting the quarterdeck.auth.jwks.keys and the secrets.jwks.keys with create,
   # ensure the filename of the keys matches the value of the key ID in quarterdeck.
   jwks:
-    secretRef: "" # The name of the secret to use/create for the JWKS keys (should be unique since all secrets are mounted as files)
-    mountPath: /data/jwks # The path to mount the JWKS keys to in the pod.
-    keys: {} # If create is true, then the key value should be the filename of the key and the value should be PEM encoded private keys.
+    secretRef: ""  # The name of the secret to use/create for the JWKS keys (should be unique since all secrets are mounted as files)
+    mountPath: /data/jwks  # The path to mount the JWKS keys to in the pod.
+    keys: {}  # If create is true, then the key value should be the filename of the key and the value should be PEM encoded private keys.
 
 # Additional pod spec configuration
 pod:

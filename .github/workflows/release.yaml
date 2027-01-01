@@ -5,6 +5,11 @@ on:
     branches:
       - main
 
+# Never run two releases at once; they both write tags and the gh-pages index.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     permissions:
@@ -12,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -36,8 +41,28 @@ jobs:
           GPG_PASSPHRASE: "${{ secrets.GPG_PASSPHRASE }}"
 
       - name: Run chart-releaser
-        uses: helm/chart-releaser-action@v1.9.0
+        uses: helm/chart-releaser-action@92c6b97fa9f664492a2592e0d1d80bc6bf378957 # v1.9.0
         with:
           config: cr.yaml
+          # "Latest" means little in a repository with many charts.
+          mark_as_latest: "false"
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          # Tag the commit being released, even if main has moved on.
+          CR_COMMIT: "${{ github.sha }}"
+
+      # A partial failure can leave a chart unreleased without any later error.
+      - name: Check every chart version is published
+        run: |
+          git fetch origin gh-pages
+          index=$(git show origin/gh-pages:index.yaml)
+          missing=0
+          for chart in charts/*/Chart.yaml; do
+            name=$(awk '/^name:/{print $2; exit}' "$chart")
+            version=$(awk '/^version:/{print $2; exit}' "$chart" | tr -d "\"'")
+            if ! grep -qF "/$name-$version.tgz" <<< "$index"; then
+              echo "::error::$name $version is not published"
+              missing=1
+            fi
+          done
+          exit $missing

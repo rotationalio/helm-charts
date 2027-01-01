@@ -19,6 +19,17 @@ If you had already added this repo earlier, run `helm repo update` to retrieve
 the latest versions of the packages.  You can then run `helm search repo
 rotational` to see the charts.
 
+### Verifying charts
+
+Released charts are signed, and the [public key](https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B) is on keys.openpgp.org. To check a chart as you download it:
+
+```
+$ curl -fsSL https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B | gpg --dearmor > rotational.gpg
+$ helm pull rotational/[name] --verify --keyring rotational.gpg
+```
+
+The key fingerprint is `6269 E722 CD46 D381 6B22  82F8 2746 0CFF 74C9 198B`.
+
 ## Available Charts
 
 ### Services
