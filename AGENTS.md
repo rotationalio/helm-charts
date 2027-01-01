@@ -177,6 +177,19 @@ Do not set `skip_existing`: a rerun would index the digest of a rebuilt package,
 - Work on a branch; never push to `main`.
 - Fill in `.github/pull_request_template.md`, checking only what you did.
 - Confirm the `Lint and Test Charts` check passes with `gh pr checks --watch`.
+- We use Shortcut for project management; Shortcut stories are referred to as SC-XXXX
+  where XXXX is the story number.
+- If working on a Shortcut story make sure the branch is sc-XXXX/feature where XXXX is
+  the story number and feature is a slugified short description of the feature.
+- If working on a Shortcut story add "FIXES SC-XXXX" to the body of the git commit
+  message.
+- When working on a story, make sure it is added to the current sprint, assigned an
+  owner if not already assigned, and moved to the "Working on it" state.
+- Ensure all stories being worked on have an effort estimate of 1, 2, 3, 5, or 8 points.
+- Start commit subjects and PR titles with a bracket prefix for the type of change:
+  [FEAT] for features, [FIX] for bug fixes, or [CHORE], [DOCS], [STYLE],
+  [REFACTOR], [PERF], or [TEST] where appropriate. This is not the `feat:` style of
+  conventional commits.
 
 ### Git and attribution
 
