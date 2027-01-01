@@ -3412,6 +3412,32 @@ entries:
         url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
     apiVersion: v2
     appVersion: 1.3.0
+    created: "2027-01-01T20:42:28.123568038Z"
+    dependencies:
+    - name: regioninfo
+      repository: file://../regioninfo
+      version: ~1.2
+    description: A service that echos back client information including the geographic
+      information of a server.
+    digest: 52e67aa87a590534693e906a5a7a0cb9e129be5bf83446d18db47f8d76ad5b52
+    home: https://rotational.io
+    icon: https://rotational.io/img/favicon.png
+    maintainers:
+    - email: support@rotational.io
+      name: rotationalio
+    name: geoping
+    sources:
+    - https://github.com/rotationalio/geoping
+    type: application
+    urls:
+    - https://github.com/rotationalio/helm-charts/releases/download/geoping-1.5.1/geoping-1.5.1.tgz
+    version: 1.5.1
+  - annotations:
+      artifacthub.io/signKey: |
+        fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
+        url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
+    apiVersion: v2
+    appVersion: 1.3.0
     created: "2027-01-01T20:05:21.289945335Z"
     dependencies:
     - name: regioninfo
@@ -4567,6 +4593,26 @@ entries:
         fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
         url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
     apiVersion: v2
+    created: "2027-01-01T20:42:28.327747381Z"
+    description: Adds region information to the cluster for geographic debugging
+    digest: 430e75a2e76ffcc7f407a9a6b27e7c82dacb63079d30d3cf2bfd5e948e90bbcf
+    home: https://rotational.io
+    icon: https://rotational.io/img/favicon.png
+    maintainers:
+    - email: support@rotational.io
+      name: rotationalio
+    name: regioninfo
+    sources:
+    - https://github.com/rotationalio/helm-charts
+    type: application
+    urls:
+    - https://github.com/rotationalio/helm-charts/releases/download/regioninfo-1.2.1/regioninfo-1.2.1.tgz
+    version: 1.2.1
+  - annotations:
+      artifacthub.io/signKey: |
+        fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
+        url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
+    apiVersion: v2
     created: "2027-01-01T20:05:22.375526005Z"
     description: Adds region information to the cluster for geographic debugging
     digest: bbd7319e636734a43441a4f7db1bbb1ade962454aebc3452c94e37afb5dbd73c
@@ -4747,4 +4793,4 @@ entries:
     urls:
     - https://github.com/rotationalio/helm-charts/releases/download/vanity-1.2.0/vanity-1.2.0.tgz
     version: 1.2.0
-generated: "2027-01-01T20:05:22.771562194Z"
+generated: "2027-01-01T20:42:28.328150326Z"
