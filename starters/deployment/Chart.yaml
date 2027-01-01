@@ -2,17 +2,6 @@ apiVersion: v2
 name: <CHARTNAME>
 description: A Helm chart for <CHARTNAME>
 
-# Project Information
-home: https://rotational.io
-icon: https://rotational.io/img/favicon.png
-sources:
-  - https://github.com/rotationalio/<CHARTNAME>
-maintainers:
-  - name: Rotational Labs
-    email: support@rotational.io
-keywords:
-  - <CHARTNAME>
-
 # A chart can be either an 'application' or a 'library' chart. Applications are deployed
 # to clusters whereas library charts are used to share common utilities between charts.
 type: application
@@ -28,13 +17,27 @@ version: 0.1.0
 appVersion: "1.0.0"
 
 # Dependencies that the chart uses to render additional templates.
-# Use helm dep update to ensure the Chart.lock file is up to date.
+# Use helm dependency update to ensure the Chart.lock file is up to date.
 dependencies:
   - name: telemetry
     version: ~1.0
     repository: file://../telemetry
-    condition: opentelemetry.enabled
   - name: regioninfo
-    version: ~1.1
+    version: ~1.2
     repository: file://../regioninfo
-    condition: regioninfo.enabled
+
+# Project Information
+home: https://rotational.io
+icon: https://rotational.io/img/favicon.png
+sources:
+  - https://github.com/rotationalio/<CHARTNAME>
+maintainers:
+  - name: rotationalio
+    email: support@rotational.io
+keywords:
+  - <CHARTNAME>
+
+annotations:
+  artifacthub.io/signKey: |
+    fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
+    url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B

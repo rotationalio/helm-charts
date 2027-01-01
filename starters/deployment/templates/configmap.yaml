@@ -10,9 +10,9 @@ metadata:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 data:
-  {{ include "envvar" "MAINTENANCE" }}: {{ .Values.app.maintenance | quote }}
-  {{ include "envvar" "MODE" }}: {{ (default "release" (default .Values.global.mode .Values.app.mode)) | quote }}
-  {{ include "envvar" "LOG_LEVEL" }}: {{ (default "info" (default .Values.global.logging.level .Values.app.logging.level)) | quote }}
-  {{ include "envvar" "CONSOLE_LOG" }}: {{ (default "false" (default .Values.global.logging.console .Values.app.logging.console)) | quote }}
-  {{ include "envvar" "BIND_ADDR" }}: ":{{ .Values.service.port }}"
+  {{ include "<CHARTNAME>.envvar" (list "MAINTENANCE" .) }}: {{ .Values.app.maintenance | quote }}
+  {{ include "<CHARTNAME>.envvar" (list "MODE" .) }}: {{ (default "release" (default .Values.global.mode .Values.app.mode)) | quote }}
+  {{ include "<CHARTNAME>.envvar" (list "LOG_LEVEL" .) }}: {{ (default "info" (default .Values.global.logging.level .Values.app.logging.level)) | quote }}
+  {{ include "<CHARTNAME>.envvar" (list "CONSOLE_LOG" .) }}: {{ (default "false" (default .Values.global.logging.console .Values.app.logging.console)) | quote }}
+  {{ include "<CHARTNAME>.envvar" (list "BIND_ADDR" .) }}: ":{{ .Values.service.port }}"
 {{- end -}}

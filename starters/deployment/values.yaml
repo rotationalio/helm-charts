@@ -96,12 +96,16 @@ configMap:
   name: ""
   annotations: {}
 
+# Region information for geographic debugging, read from a ConfigMap.
 regioninfo:
-  enabled: false # Disable region info environment variables
-  configMap: ""  # Specify the name of the region-info configmap to use
+  enabled: false  # Add the REGION_INFO_* environment variables
+  configMap: ""  # The ConfigMap to read, "region-info" if empty
+  install: false  # Create the ConfigMap if it does not exist (see the regioninfo chart)
 
-opentelemetry:
-  enabled: false
+# OpenTelemetry SDK settings, rendered as OTEL_* environment variables by the
+# telemetry chart. For the fields, see
+# https://github.com/rotationalio/helm-charts/blob/main/charts/telemetry/values.yaml
+opentelemetry: {}
 
 # Additional pod spec configuration
 pod:
@@ -164,7 +168,7 @@ httpRoute:
 livenessProbe:
   httpGet:
     path: /livez
-    port: 8888
+    port: http
     httpHeaders:
     - name: X-Kubernetes-Probe
       value: liveness
@@ -175,7 +179,7 @@ livenessProbe:
 readinessProbe:
   httpGet:
     path: /readyz
-    port: 8888
+    port: http
     httpHeaders:
     - name: X-Kubernetes-Probe
       value: readiness

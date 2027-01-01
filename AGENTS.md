@@ -19,6 +19,8 @@ charts/<name>/          one directory per chart
 .github/dependabot.yml  weekly updates for the actions, which are pinned to commit SHAs
 cr.yaml                 chart-releaser configuration (charts are signed)
 artifacthub-repo.yml    Artifact Hub metadata
+scripts/create.sh       creates a chart from a scaffold
+starters/<scaffold>/    scaffolds for new charts
 README.md               usage, chart index and developer guide
 cspell.json             spelling configuration and accepted words
 ```
@@ -67,9 +69,8 @@ A released version is never republished.
 
 ## Adding a chart
 
-1. Create `charts/<name>`. `README.md` describes `helm create -p scaffold`, but the scaffold starter is not in `main` (see pull request #34). Until it is, copy the structure of a similar chart and rename every reference to it, including template names such as `honu.fullname`.
-2. Fill in `Chart.yaml`: `name`, `description`, `type`, `version`, `appVersion`, `sources` and `maintainers`.
-   Copy the `artifacthub.io/signKey` annotation from an existing chart.
+1. Run `scripts/create.sh [scaffold] <name>` to create `charts/<name>` from `starters/<scaffold>`, which is `deployment` if omitted. CI lints a chart generated from each scaffold.
+2. Fill in `description`, `appVersion` and `sources` in `Chart.yaml`.
 3. Write `values.yaml`, the templates, `README.md` and `templates/NOTES.txt`.
 4. Add `ci/all-values.yaml` with enough values to install the chart in an empty cluster. It must not contain real credentials.
 5. Add the chart to the list in the root `README.md`.

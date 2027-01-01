@@ -10,18 +10,33 @@ envFrom:
 - configMapRef:
     name: {{ include "<CHARTNAME>.configMapName" . }}
 env:
-  - name: {{ include "envvar" "DATABASE_URL" }}
+  - name: {{ include "<CHARTNAME>.envvar" (list "DATABASE_URL" .) }}
     {{ include "valueFromSecret" (list .Values.app.database.URL .) | nindent 4 }}
+  {{- if .Values.regioninfo.enabled }}
+  {{- $configMap := default "region-info" .Values.regioninfo.configMap }}
+  {{- range list "ID" "NAME" "COUNTRY" "CLOUD" "ZONE" "CLUSTER" }}
+  - name: REGION_INFO_{{ . }}
+    valueFrom:
+      configMapKeyRef:
+        name: {{ $configMap }}
+        key: REGION_INFO_{{ . }}
+  {{- end }}
+  {{- end }}
+  {{- include "telemetry.environment" . | nindent 2 }}
 {{- end -}}
 
 {{/*
-Creates an environment variable name based on the prefix and the variable name.
-For example if the if .Values.app.prefix is "SCENARIO" and the variable name is "DATABASE_URL",
-the environment variable name will be "SCENARIO_DATABASE_URL". Otherwise it will be
-"<CHARTNAME>_DATABASE_URL".
+Creates an environment variable name from a prefix and the variable name. The prefix
+is .Values.app.prefix, or the chart name if that is empty, in upper case with hyphens
+replaced by underscores. For example, with the prefix "scenario", "DATABASE_URL"
+becomes "SCENARIO_DATABASE_URL". Call it with the variable name and the root context:
+
+{{ include "<CHARTNAME>.envvar" (list "DATABASE_URL" .) }}
 */}}
-{{- define "envvar" -}}
-{{ "<CHARTNAME>" | upper }}_{{ . | upper }}
+{{- define "<CHARTNAME>.envvar" -}}
+{{- $name := index . 0 -}}
+{{- $ := index . 1 -}}
+{{- default $.Chart.Name $.Values.app.prefix | upper | replace "-" "_" }}_{{ $name | upper }}
 {{- end -}}
 
 {{/*

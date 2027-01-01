@@ -7,11 +7,10 @@
     "slug": {
       "type": "string",
       "maxLength": 63,
-      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+      "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?)?$"
     },
     "resourceQuantity": {
-      "type": "string",
-      "pattern": "^[0-9]+(m|Mi|Gi)?$"
+      "type": ["string", "number"]
     },
     "resources": {
       "type": "object",
@@ -51,7 +50,7 @@
           "type": "string",
           "examples": ["nginx", "rotationalio/beacon"]
         },
-        "tag": { "type": "string", "description": "Image tag (Defaults to che Chart appVersion" },
+        "tag": { "type": "string", "description": "Image tag (defaults to the chart appVersion)" },
         "pullPolicy": {
           "type": "string",
           "enum": ["IfNotPresent", "Always", "Never"],
