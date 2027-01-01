@@ -1,5 +1,8 @@
 honu:
   pid: 20
-
-livenessProbe: null
-readinessProbe: null
+  region: localhost
+  auth:
+    adminUsername:
+      value: admin
+    adminPassword:
+      value: supersecretsquirrel
