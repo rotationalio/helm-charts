@@ -1,7 +1,7 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "fantail.name" -}}
+{{- define "<CHARTNAME>.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
@@ -10,7 +10,7 @@ Create a default fully qualified app name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
 If release name contains chart name it will be used as a full name.
 */}}
-{{- define "fantail.fullname" -}}
+{{- define "<CHARTNAME>.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -26,16 +26,16 @@ If release name contains chart name it will be used as a full name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "fantail.chart" -}}
+{{- define "<CHARTNAME>.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "fantail.labels" -}}
-helm.sh/chart: {{ include "fantail.chart" . }}
-{{ include "fantail.selectorLabels" . }}
+{{- define "<CHARTNAME>.labels" -}}
+helm.sh/chart: {{ include "<CHARTNAME>.chart" . }}
+{{ include "<CHARTNAME>.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -45,42 +45,18 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "fantail.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "fantail.name" . }}
+{{- define "<CHARTNAME>.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "<CHARTNAME>.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
-Create the name of the service account to use
+Name of the ConfigMap used to store the environment variables
 */}}
-{{- define "fantail.serviceAccountName" -}}
-{{- if .Values.serviceAccount.create }}
-{{- default (include "fantail.fullname" .) .Values.serviceAccount.name }}
+{{- define "<CHARTNAME>.configMapName" -}}
+{{- if .Values.configMap.name }}
+{{- .Values.configMap.name }}
 {{- else }}
-{{- default "default" .Values.serviceAccount.name }}
+{{- include "<CHARTNAME>.fullname" . }}
 {{- end }}
-{{- end }}
-
-{{/*
-Volume mounts for config files
-*/}}
-{{- define "fantail.volumeMounts" -}}
-volumeMounts:
- - name: {{ include "fantail.name" . }}-config
-   mountPath: {{ .Values.storage.config.mountPath }}
-{{- end }}
-
-{{/*
-Mounted tools in the volume
-*/}}
-{{- define "fantail.volumes" -}}
-volumes:
- - name: {{ include "fantail.name" . }}-config
-   projected:
-     {{- with .Values.storage.tools }}
-     sources:
-     {{- toYaml . | nindent 6 }}
-     {{- else }}
-     sources: []
-     {{- end }}
 {{- end }}

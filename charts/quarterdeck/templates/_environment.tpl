@@ -247,7 +247,7 @@ env:
     value: {{ .Values.quarterdeck.bootstrap.superuser.forcePassword.value | default "false" | quote }}
   {{- end }}
   {{- end }}
-  {{- include "opentelemetry.environment" . | nindent 2 -}}
+  {{- include "telemetry.environment" . | nindent 2 -}}
 {{- end -}}
 
 {{- define "quarterdeck.logLevel" -}}

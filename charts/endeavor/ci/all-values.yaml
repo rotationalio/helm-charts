@@ -8,6 +8,9 @@ global:
 
 endeavor:
   origin: http://endeavor.svc.cluster.local
+  # Reads the keys that genoa writes.
+  coffer:
+    enabled: true
   auth:
     quarterdeckCSRFNamespace: quarterdeck
   csrf:
@@ -23,18 +26,15 @@ endeavor:
     requireFetchMode: true
     requireFetchDestination: true
 
-# genoa creates the database and writes its URL to a Secret named for
-# genoa.genoa.release, which endeavor then has to be told to read.
+# genoa creates the database and writes its URL and the coffer keys to a Secret
+# that endeavor reads by default, so neither Secret is named here.
 secrets:
   create: false
-  databaseURL:
-    secretName: ci-endeavor
 
 genoa:
   enabled: true
 
   genoa:
-    release: ci-endeavor
     adminDatabaseURL:
       secretName: admin-database-credentials
 

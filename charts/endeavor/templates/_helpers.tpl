@@ -50,14 +50,21 @@ app.kubernetes.io/name: {{ include "endeavor.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
+{{/*
+The Secret that holds the database URL. A Secret created by this chart or named in
+the values wins; otherwise, when Genoa is enabled, it is the Secret Genoa writes.
+*/}}
 {{- define "endeavor.databaseURLSecretName" -}}
-{{- if .Values.secrets.create -}}
+{{- if and .Values.secrets.create (or .Values.secrets.databaseURL.value (not .Values.genoa.enabled)) -}}
 {{ include "endeavor.fullname" . }}
+{{- else if and .Values.secrets.databaseURL.secretName (not .Values.secrets.create) -}}
+{{ .Values.secrets.databaseURL.secretName }}
+{{- else if .Values.genoa.enabled -}}
+{{ include "genoa.releaseName" .Subcharts.genoa }}
 {{- else -}}
-{{ default (include "endeavor.fullname" .) .Values.secrets.databaseURL.secretName }}
+{{ include "endeavor.fullname" . }}
 {{- end -}}
 {{- end -}}
-
 
 {{- define "endeavor.hostname" -}}
 {{- if hasPrefix "https://" .Values.endeavor.origin  -}}
@@ -74,11 +81,10 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- define "endeavor.cofferKeysSecretName" -}}
 {{- if .Values.secrets.cofferKeys.secretName -}}
 {{ .Values.secrets.cofferKeys.secretName }}
+{{- else if and .Values.genoa.enabled (not (and .Values.secrets.create .Values.secrets.cofferKeys.value)) -}}
+{{ include "genoa.releaseName" .Subcharts.genoa }}
 {{- else -}}
 {{ include "endeavor.databaseURLSecretName" . }}
 {{- end -}}
 {{- end -}}
 
-{{- define "genoa.releaseName" -}}
-{{ .Values.genoa.release | default (include "endeavor.fullname" . ) }}
-{{- end }}

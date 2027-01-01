@@ -19,6 +19,8 @@ charts/<name>/          one directory per chart
 .github/dependabot.yml  weekly updates for the actions, which are pinned to commit SHAs
 cr.yaml                 chart-releaser configuration (charts are signed)
 artifacthub-repo.yml    Artifact Hub metadata
+scripts/create.sh       creates a chart from a scaffold
+starters/<scaffold>/    scaffolds for new charts
 README.md               usage, chart index and developer guide
 cspell.json             spelling configuration and accepted words
 ```
@@ -31,16 +33,18 @@ Local dependencies use `repository: file://../<name>`.
 
 | Chart | Used by |
 |---|---|
-| `opentelemetry` (library) | `beacon`, `endeavor`, `honu`, `quarterdeck` |
+| `telemetry` (library) | `beacon`, `endeavor`, `honu`, `quarterdeck` |
 | `quarterdeck` | `endeavor` |
 | `genoa` | `endeavor` |
 | `regioninfo` | `geoping` |
+
+The scaffolds in `starters/` also depend on `telemetry` and `regioninfo`.
 
 ## Conventions
 
 - Configure applications through environment variables, usually defined in `templates/_environment.tpl` with the application's prefix (e.g. `HONU_`, `QD_`). Confirm names, defaults and required settings against the application's source **at the release tag you are deploying**.
 - Do not hard code secrets. Let sensitive settings come from an existing secret, following the `{value: "", secretKeyRef: null}` pattern in `charts/quarterdeck/values.yaml`.
-- Ingresses are Traefik `IngressRoute` objects, not Kubernetes `Ingress` objects.
+- Ingresses are Traefik `IngressRoute` objects, not Kubernetes `Ingress` objects. Charts from the scaffold can use a Gateway API `HTTPRoute` instead.
 - Use `pod.annotations`, `pod.labels`, `pod.securityContext` and `containers.securityContext` in values.
 - Fail at render time, with `required` or `fail`, when a missing or inconsistent value would stop the application from starting.
 - Document each new value with a comment in `values.yaml`.
@@ -63,13 +67,14 @@ Adding or removing a field in `values.yaml`, or updating a chart dependency, is 
 | Any other change that is not breaking: new templates, added or removed values, dependency updates | minor |
 | Breaking change | major |
 
+While a chart is below 1.0.0, a breaking change increments the minor version instead.
+
 A released version is never republished.
 
 ## Adding a chart
 
-1. Create `charts/<name>`. `README.md` describes `helm create -p scaffold`, but the scaffold starter is not in `main` (see pull request #34). Until it is, copy the structure of a similar chart and rename every reference to it, including template names such as `honu.fullname`.
-2. Fill in `Chart.yaml`: `name`, `description`, `type`, `version`, `appVersion`, `sources` and `maintainers`.
-   Copy the `artifacthub.io/signKey` annotation from an existing chart.
+1. Run `scripts/create.sh [scaffold] <name>` to create `charts/<name>` from `starters/<scaffold>`, which is `deployment` if omitted. CI lints a chart generated from each scaffold.
+2. Fill in `description`, `appVersion` and `sources` in `Chart.yaml`.
 3. Write `values.yaml`, the templates, `README.md` and `templates/NOTES.txt`.
 4. Add `ci/all-values.yaml` with enough values to install the chart in an empty cluster. It must not contain real credentials.
 5. Add the chart to the list in the root `README.md`.
@@ -118,7 +123,7 @@ ct list-changed --target-branch main
 ct lint --target-branch main
 ```
 
-Omit `-f` for a chart without `ci/all-values.yaml`. Library charts (`opentelemetry`) can be linted but not rendered.
+Omit `-f` for a chart without `ci/all-values.yaml`. Library charts (`telemetry`) can be linted but not rendered.
 
 `helm template` only renders the default paths. Also render with optional features turned on using `--set` (ingress, TLS, secret references), and read the output.
 
@@ -135,7 +140,7 @@ kind delete cluster --name charts-test --kubeconfig "$KUBECONFIG"
 unset KUBECONFIG
 ```
 
-`.github/ci/setup.sh` installs cert-manager and the Traefik resource types, then creates Postgres and the placeholder Secrets that the `ci/all-values.yaml` files refer to (`.github/ci/fixtures.yaml`). It refuses to run outside a `kind` cluster. If a chart's CI values need a new Secret, add it there with a placeholder value. CI does not install `imgtag`, which needs a real Google Cloud Storage bucket.
+`.github/ci/setup.sh` installs cert-manager and the Traefik resource types, then creates Postgres and the placeholder Secrets that the `ci/all-values.yaml` files refer to (`.github/ci/fixtures.yaml`). It refuses to run outside a `kind` cluster. If a chart's CI values need a new Secret, add it there with a placeholder value.
 
 Run these in one shell so that `KUBECONFIG` stays set. A ready pod does not show that the application works: for behavior you changed, such as authentication or TLS, install with `helm install`, port forward and make requests.
 

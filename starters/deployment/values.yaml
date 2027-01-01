@@ -1,0 +1,202 @@
+# Default values for deploying <CHARTNAME>.
+
+# Name overrides: by default the name for most objects will be release-<CHARTNAME>. It
+# is recommended to create a descriptive release name, but if you must override the
+# names separate from the release, you can set nameOverride. To remove the -<CHARTNAME>
+# suffix, set fullnameOverride.
+nameOverride: ""
+fullnameOverride: ""
+
+# This will set the replicaset count.
+replicaCount: 1
+
+# Container image configuration.
+image:
+  repository: rotationalio/<CHARTNAME>
+  pullPolicy: IfNotPresent
+  tag: ""   # Overrides the image tag whose default is the chart appVersion.
+
+imagePullSecrets: []
+
+# Global variables are common to all microservices in the Rotational ecosystem and are
+# shared across charts being used together.
+global:
+
+  # Specify a global gin mode for all microservices (release, debug, testing)
+  # Only specify debug mode if you know what you're doing.
+  mode: release
+
+  # Specify a global log level for all microservices (can be overridden)
+  # Verbosity of logging: trace, debug, info, warn, error, fatal, panic
+  logging:
+    level: info
+    console: false
+
+# Set the application specific configuration for <CHARTNAME>.
+app:
+  # Prefix for the environment variables. If not specified, the chart name will be used.
+  prefix: ""
+
+  # Maintenance mode is used to start the application without connecting to external
+  # services and can be used to run the pod debugging.
+  maintenance: false
+
+  # Override global.mode
+  mode: null
+
+  # Override global.logging
+  logging:
+    level: ""
+    console: null
+
+  # The DSN to connect to the database. By default it is read from an existing Secret
+  # named for the release, under the key in secrets.databaseURL.secretKey. Set
+  # secretKeyRef to read another Secret. A value is put directly into the environment,
+  # so do not use it for a DSN that has credentials.
+  database:
+    URL:
+      value: ""
+      secretKeyRef: null  # { name: "", key: "" }
+
+    # DEPRECATED: use ?read_only=true as part of the database DSN instead.
+    readOnly: false
+
+  # The application's own telemetry settings: enabled sets <PREFIX>_TELEMETRY_ENABLED and
+  # serviceAddr sets GIMLET_OTEL_SERVICE_ADDR. Configure the OpenTelemetry SDK, including
+  # the service name, with the top-level opentelemetry key.
+  telemetry:
+    enabled: true
+    serviceAddr: null
+
+# This section defines the secrets being used by <CHARTNAME>.
+# Generally speaking, we expect these secrets to be pre-installed in the cluster and
+# referenced by the name and/or mount path below. If you want Helm to create the secrets,
+# set create to true and specify the secrets values.
+# See README.md for more information on secrets management.
+secrets:
+  create: false
+  annotations: {}
+
+  # The database URL in the created Secret. secretKey is also the default key that
+  # app.database.URL reads.
+  databaseURL:
+    value: ""
+    secretKey: "DATABASE_URL"
+
+configMap:
+  # Mark create as false if the configmap already exists.
+  create: true
+
+  # Name of the configmap to use for the environment variables.
+  # If not specified, the chart name will be used.
+  name: ""
+  annotations: {}
+
+# Region information for geographic debugging, read from a ConfigMap.
+regioninfo:
+  enabled: false  # Add the REGION_INFO_* environment variables
+  configMap: ""  # The ConfigMap to read, "region-info" if empty
+  install: false  # Create the ConfigMap if it does not exist (see the regioninfo chart)
+
+# OpenTelemetry SDK settings, rendered as OTEL_* environment variables by the
+# telemetry chart. For the fields, see
+# https://github.com/rotationalio/helm-charts/blob/main/charts/telemetry/values.yaml
+opentelemetry: {}
+
+# Additional pod spec configuration
+pod:
+  annotations: {}
+  labels: {}
+  securityContext: {}
+  resources: {}
+
+# Additional container spec configuration
+containers:
+  securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+# Configuration for the <CHARTNAME> service.
+service:
+  type: ClusterIP
+  port: 8888
+
+# Expose the service with either a Traefik IngressRoute (ingress) or a Gateway API
+# HTTPRoute (httpRoute). Both are disabled by default, and enabling both is an error.
+
+# Rotational clusters use Traefik ingress routes.
+ingress:
+  enabled: false
+  hostname: ""  # Required when enabled
+  apiVersion: traefik.io/v1alpha1
+  className: IngressRoute
+  annotations: {}
+  entryPoints:
+    - websecure
+  tls: {}
+
+# Requires the Gateway API resources and a controller that supports them.
+httpRoute:
+  enabled: false
+  annotations: {}
+
+  # The Gateways to attach to. Required when enabled, for example:
+  # - name: traefik-gateway
+  #   namespace: traefik
+  #   sectionName: websecure
+  parentRefs: []
+
+  # Hostnames to match. If empty, the Gateway listener decides.
+  hostnames: []
+
+  # Each rule sends matching requests to this chart's service. Rules may set
+  # matches and filters.
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+
+# The liveness probe requires <CHARTNAME> to be running.
+livenessProbe:
+  httpGet:
+    path: /livez
+    port: http
+    httpHeaders:
+    - name: X-Kubernetes-Probe
+      value: liveness
+  initialDelaySeconds: 1
+  periodSeconds: 15
+
+# The readiness probe requires <CHARTNAME> to be running and connected to the database.
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: http
+    httpHeaders:
+    - name: X-Kubernetes-Probe
+      value: readiness
+  initialDelaySeconds: 5
+  periodSeconds: 30
+
+# Additional volumes on the output Deployment definition.
+volumes: []
+
+# Additional volumeMounts on the output Deployment definition.
+volumeMounts: []
+
+# Pod requested resources and limits.
+resources: {}
+
+# Node selector for the pods.
+nodeSelector: {}
+
+# Tolerations for the pods.
+tolerations: []
+
+# Affinity rules for the pods.
+affinity: {}

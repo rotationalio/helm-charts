@@ -1,0 +1,29 @@
+# Values that `ct` uses to lint and install the chart in an empty cluster.
+#
+# The image is a public stand-in so that the new chart installs before the
+# application has an image. Once it does, remove the image, service and probe
+# values below.
+image:
+  repository: nginxinc/nginx-unprivileged
+  tag: 1.30-alpine
+
+service:
+  port: 8080
+
+livenessProbe:
+  httpGet:
+    path: /
+
+readinessProbe:
+  httpGet:
+    path: /
+
+# A placeholder: do not add real credentials.
+secrets:
+  create: true
+  databaseURL:
+    value: "postgres://postgres:placeholder@postgres:5432/postgres?sslmode=disable"
+
+ingress:
+  enabled: true
+  hostname: <CHARTNAME>.example.com

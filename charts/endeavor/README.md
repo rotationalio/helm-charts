@@ -27,6 +27,23 @@ Common required secret keys:
 - `cofferKeys` when coffer is enabled (from `secrets.cofferKeys`)
 - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` when S3 blobs are used (from `secrets.aws`)
 
+## Using Genoa
+
+With `genoa.enabled`, a Genoa job runs before each install and upgrade. It creates the database and writes `databaseURL` and `cofferKeys` to a Secret named `<release>-genoa`, which Endeavor reads by default. Genoa needs an existing Secret with the URL of an admin database:
+
+```yaml
+genoa:
+  enabled: true
+  genoa:
+    adminDatabaseURL:
+      secretName: my-admin-database
+      secretKey: databaseURL
+```
+
+To change the name of Genoa's Secret, set `genoa.genoa.release`; Endeavor follows it. `secrets.databaseURL.secretName` and `secrets.cofferKeys.secretName` override which Secrets Endeavor reads, but not where Genoa writes. The same is true of `secretName` settings in the `args` of Genoa's commands: if you use them, set the Endeavor names to match.
+
+Up to chart 1.8.0, Endeavor did not read Genoa's Secret by default. Values that set `genoa.genoa.release` and `secrets.databaseURL.secretName` to the same name still work. If you enabled Genoa but had Endeavor read a `<release>-endeavor` Secret that you created yourself, set `secrets.databaseURL.secretName` to that name before upgrading.
+
 Quarterdeck email is configured independently through `quarterdeck.quarterdeck.email.sendgrid`.
 
 ## Beacon task loader credentials

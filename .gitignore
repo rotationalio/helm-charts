@@ -1,3 +1,7 @@
 .secret
 .DS_store
 *.tgz
+
+.cursor
+.zed
+.vscode

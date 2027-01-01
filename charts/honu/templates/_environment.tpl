@@ -67,5 +67,5 @@ env:
   {{- else if .Values.honu.tls.verifyClients }}
   {{- fail "honu.tls.verifyClients requires honu.tls.secretName" }}
   {{- end }}
-  {{- include "opentelemetry.environment" . | nindent 2 -}}
+  {{- include "telemetry.environment" . | nindent 2 -}}
 {{- end -}}

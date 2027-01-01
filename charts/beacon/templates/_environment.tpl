@@ -32,7 +32,7 @@ env:
   - name: BEACON_AUTH_AUTHORIZED_USERS
     value: {{ .Values.beacon.auth.authorizedUsers.value | quote }}
   {{- end }}
-  {{- include "opentelemetry.environment" . | nindent 2 -}}
+  {{- include "telemetry.environment" . | nindent 2 -}}
 {{- end -}}
 
 {{- define "beacon.logLevel" -}}
