@@ -1,6 +1,11 @@
 {{- $name := default "region-info" .Values.configMap -}}
 {{- $exists := lookup "v1" "ConfigMap" .Release.Namespace $name -}}
-{{- if and .Values.install (not $exists) -}}
+{{- /* Leave alone a ConfigMap that something else created. One that this release owns
+must stay in the manifest, otherwise Helm deletes it on upgrade. */ -}}
+{{- $owner := dig "metadata" "annotations" "meta.helm.sh/release-name" "" $exists -}}
+{{- $ownerNamespace := dig "metadata" "annotations" "meta.helm.sh/release-namespace" "" $exists -}}
+{{- $owned := and (eq $owner .Release.Name) (eq $ownerNamespace .Release.Namespace) -}}
+{{- if and .Values.install (or (not $exists) $owned) -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
