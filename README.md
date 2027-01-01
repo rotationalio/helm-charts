@@ -37,6 +37,8 @@ The key fingerprint is `6269 E722 CD46 D381 6B22  82F8 2746 0CFF 74C9 198B`.
 - [Endeavor](charts/endeavor/README.md)
 - [Quarterdeck](charts/quarterdeck/README.md)
 - [Honu](charts/honu/README.md)
+- [Beacon](charts/beacon/README.md)
+- [Rotational API](charts/rotational-api/README.md)
 - [Linode ACME Webhook for cert-manager](charts/acme-linode/README.md)
 - [Geoping](charts/geoping/README.md)
 - [Vanity](charts/vanity/README.md)
@@ -62,7 +64,7 @@ $ helm template --debug endeavor . --values ci/all-values.yaml
 
 ## Developer Guide
 
-This section creates describes some of the best practices when developing charts for Rotational. Some of these best practices are rotational-specific and override the helm defaults when creating charts.
+This section describes some of the best practices when developing charts for Rotational. Some of these best practices are rotational-specific and override the helm defaults when creating charts.
 
 To create a new chart, run this from the repository root:
 
@@ -76,112 +78,106 @@ The scaffold is optional and defaults to [`deployment`](starters/deployment), so
 
 The new chart lints and installs as it is. `ci/all-values.yaml` uses a public stand-in image, so replace it once your application has one.
 
-Some key differences:
+Some key differences from the scaffold that `helm create` uses by default:
 
-- Inclusion of a `global` values object
-- Use of `pod.annotations` instead of `podAnnotations` etc.
-- A Traefik `IngressRoute` instead of an `Ingress`, or a Gateway API `HTTPRoute` (enable one of the two).
-- Removal of the `hpa.yaml` and serviceaccount.yaml` templates
-- Updates to the `NOTES.txt` template
-- Use of an `app` configuration dictionary for application specific values
-- Use of a config map to inject non-secret environment variables.
+- A `global` values object
+- `pod.annotations` instead of `podAnnotations`, and so on
+- A Traefik `IngressRoute` instead of an `Ingress`, or a Gateway API `HTTPRoute` (enable one of the two)
+- No `hpa.yaml` or `serviceaccount.yaml` templates
+- An updated `NOTES.txt` template
+- An `app` dictionary for application-specific values
+- A ConfigMap for non-secret environment variables
 
 ### Application configuration
 
-All application-specific values should either be in the `global` values (if common to all Rotational microservices) or in the `app` values if specific to the application.
+Put values that all Rotational microservices share in `global`, and application-specific values in `app`.
 
-If the configuration is not sensitive (e.g. does not need to be stored in a secret) then it should be added to the `configmap.yaml` as the correct environment variable. This is then loaded into the pod via the `envFrom` with a `configMapRef`.
+Applications are configured through environment variables with a prefix: `app.prefix`, or the chart name if that is empty. Create the names with the chart's `envvar` helper:
 
-If the configuration is sensitive it should be stored in a secret. See secrets below for how to define and create these secrets. These will then be loaded into the pod environment via the `env` specification.
+```
+{{ include "<chart>.envvar" (list "LOG_LEVEL" .) }}
+```
 
-A note on precedence: If a variable name exists in both the ConfigMap (`envFrom`) and the manual list (`env`), the manual env block takes precedence and overrides the value from the ConfigMap, regardless of which block is written first in the YAML.
+Add configuration that is not sensitive to `templates/configmap.yaml`. The pod loads the ConfigMap with `envFrom`.
+
+Add sensitive configuration to the `env` list in `templates/_environment.tpl`, as described below.
+
+If a variable is in both the ConfigMap (`envFrom`) and `env`, the value in `env` wins, whichever is written first.
+
+Telemetry has two groups of settings. The top-level `opentelemetry` key configures the OpenTelemetry SDK through the [`telemetry`](charts/telemetry/README.md) library chart. `app.telemetry` holds the application's own telemetry settings.
 
 ### Secrets
 
-When specifying a sensitive configuration value, we should add the configuration value to the `app` values as follows:
+Do not hard code secrets. Give each sensitive setting a `value` and a `secretKeyRef` in the `app` values:
 
 ```yaml
 app:
-  databaseURL:
-    value: ""
-    secretKeyRef:
-      name: ""
-      key: databaseURL
+  database:
+    URL:
+      value: ""
+      secretKeyRef: null  # { name: "", key: "" }
 ```
 
-Then in the `_environment.tpl` helper file, you would add the secret as follows:
+Render it in `_environment.tpl` with the chart's `valueFromSecret` helper, passing the setting and the key to read by default:
 
-```yaml
-- name: APP_ENV_VAR
-  {{- if .Values.app.databaseURL.value }}
-  value: {{ .Values.app.databaseURL.value | quote}}
-  {{- else }}
-  valueFrom:
-    secretKeyRef:
-      name: {{ .Values.app.databaseURL.secretKeyRef.name | default (include foo.name .) }}
-      key: {{ .Values.app.databaseURL.secretKeyRef.key }}
-  {{- end }}
+```
+- name: {{ include "<chart>.envvar" (list "DATABASE_URL" .) }}
+  {{ include "<chart>.valueFromSecret" (list .Values.app.database.URL .Values.secrets.databaseURL.secretKey .) | nindent 4 }}
 ```
 
-NOTE: `foo.name` above is the chart name helper to generate the secret key value.
+The helper uses the first of these:
 
-The value of the configuration in the `.Values.app` dictionary is only used to hard set the value into the environment (not recommended). It is not used in the secret creation process.
+1. `value`, put directly into the environment. Do not use it for real credentials.
+2. The Secret and key named by `secretKeyRef`.
+3. The Secret named for the release, under the default key. A `secretKeyRef` that gives only a name or only a key takes the other from here.
 
-If the user wants the chart to generate the secret (e.g. the helm process loads the secret from an environment or vault) then that definition is as follows:
+Secrets are normally created in the cluster before the chart is installed. To let the chart create one, for example when Helm reads the value from a vault, describe it under `secrets`:
 
 ```yaml
 secrets:
   create: true
-
   databaseURL:
-    value: "" # must be set by user to create this secret or it is skipped
-    secretKey: databaseURL
+    value: ""  # Required when create is true
+    secretKey: DATABASE_URL
 ```
 
-Note that this is a similar structure to above but this is only used for creating the secret rather than creating the environment reference.
+`secrets` only controls the Secret that the chart creates. `app` controls what the pod reads.
 
-If you are creating files for mounting the secret, then use the following structure:
+For files that are mounted from a Secret, such as signing keys, give the Secret name and mount path, as `secrets.jwks` does in the [Quarterdeck values](charts/quarterdeck/values.yaml):
 
 ```yaml
 secrets:
-  create: true
-
   jwks:
+    secretRef: ""  # The Secret to mount or create
     mountPath: /data/jwks
-    secretName: "" # defaults to the chart default secret name with -jwks appended
-    keys: {} # specify the filename/data pairs for the secret -- skipped if omitted
 ```
 
-### Volumes and Volume Mounts
+### Volumes and volume mounts
 
-Volumes and volume mounts go hand in hand so define them as helpers in `_volumes.tpl`. To make our lives simpler keep the `volume` definition and the `volumeMount` definition together e.g.:
+Define volumes and volume mounts as helpers in `_volumes.tpl`, keeping each `volume` next to its `volumeMount`:
 
 ```
-{{- define foo.jwks.volume -}}
+{{- define "<chart>.jwks.volume" -}}
 ...
 {{- end -}}
 
-{{- define foo.jwks.volumeMount -}}
-...
-{{- end -}}
-
-{{- define foo.mtls.volume -}}
-...
-{{- end -}}
-
-{{- define foo.mtls.volumeMount -}}
+{{- define "<chart>.jwks.volumeMount" -}}
 ...
 {{- end -}}
 ```
 
 ### Versioning
 
-Application versions should be the semantic version of the Rotational release without the `v` prefix. The application version and the chart version _need not match_ (this is a change from how we did things previously).
+`appVersion` is the application release without the `v` prefix. The chart version describes changes to the chart, so the two do not need to match.
 
-Chart versions are updated as follows:
+A change is **breaking** when a `values.yaml` file written for the previous chart version no longer works, for example because a field was renamed or a new required value has no reasonable default. A breaking change in the application is not by itself a breaking change in the chart.
 
-1. If the change is a hotfix or a bug fix, increment the patch version.
-2. If we're adding configuration or values that are backwards compatible, increment the minor version.
-3. If we're adding templates or making backwards incompatible changes, increment the major version.
+| Change | Increment |
+|---|---|
+| Bug fix | patch |
+| Any other change that is not breaking: new templates, added or removed values, dependency updates | minor |
+| Breaking change | major |
 
-This means that chart versions will have fairly large major versions compared to application versions since many chart changes tend not to be backwards compatible.
+While a chart is below 1.0.0, a breaking change increments the minor version instead.
+
+Every change to a chart needs a new version, and a released version is never republished. Describe breaking changes and how to upgrade in the chart's `README.md`.

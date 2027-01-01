@@ -38,6 +38,8 @@ Local dependencies use `repository: file://../<name>`.
 | `genoa` | `endeavor` |
 | `regioninfo` | `geoping` |
 
+The scaffolds in `starters/` also depend on `telemetry` and `regioninfo`.
+
 ## Conventions
 
 - Configure applications through environment variables, usually defined in `templates/_environment.tpl` with the application's prefix (e.g. `HONU_`, `QD_`). Confirm names, defaults and required settings against the application's source **at the release tag you are deploying**.
@@ -64,6 +66,8 @@ Adding or removing a field in `values.yaml`, or updating a chart dependency, is 
 | Bug fix | patch |
 | Any other change that is not breaking: new templates, added or removed values, dependency updates | minor |
 | Breaking change | major |
+
+While a chart is below 1.0.0, a breaking change increments the minor version instead.
 
 A released version is never republished.
 
