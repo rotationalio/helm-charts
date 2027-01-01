@@ -314,9 +314,9 @@ genoa:
   enabled: false
 
   genoa:
-    # Do not set to use the fullname of the endeavor release.
-    # It is not recommend to override this value, but to set the release in the
-    # args of the specific commands being specified.
+    # The name Genoa gives the Secret it writes the database URL and coffer keys to.
+    # Defaults to <release>-genoa. Endeavor reads that Secret without further settings,
+    # including when you change this name, so it is normally left empty.
     release: ""
 
     # Specify the admin database URL secret.
@@ -380,21 +380,21 @@ quarterdeck:
 # and specify the secrets values below.
 secrets:
   create: false
-  # If using genoa to create the database, it will create this secret key/value pair,
-  # use genoa.database and databasePassword to specify the database name and password
-  # (otherwise one will be generated automatically).
+  # Leave secretName empty to use the default Secret: the one Genoa writes when
+  # genoa.enabled is true, and otherwise one named for the endeavor release.
   databaseURL:
     secretName: ""
     secretKey: databaseURL
     value: ""
-  # If using genoa to create the database, you may specify the password in this secret
-  # or genoa will generate a strong password automatically and save it to the secret.
+  # Only used when create is true. Genoa does not read this value: it uses the
+  # databasePassword key of its own Secret, generating a password if there is none.
   databasePassword:
     secretName: ""
     value: ""
 
   # Coffer key material (ENDEAVOR_COFFER_KEYS string, e.g. ":<base64-pkcs8>").
-  # Defaults to the same Secret as databaseURL when secretName is unset.
+  # When secretName is unset, defaults to the Secret Genoa writes if genoa.enabled is
+  # true, and otherwise to the same Secret as databaseURL.
   cofferKeys:
     secretName: ""
     secretKey: cofferKeys

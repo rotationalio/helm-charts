@@ -30,7 +30,7 @@ dependencies:
     repository: file://../quarterdeck
   - name: genoa
     condition: genoa.enabled
-    version: ~1.5
+    version: ~1.6
     repository: file://../genoa
   - name: telemetry
     version: ~1.0

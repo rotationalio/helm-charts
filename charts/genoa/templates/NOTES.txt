@@ -1,0 +1,17 @@
+Genoa runs as a job before each install and upgrade of release {{ .Release.Name }}.
+
+- job name: {{ include "genoa.fullname" . }}
+- resources it creates are named for: {{ include "genoa.releaseName" . }}
+
+To see what it did, read its logs. The job is deleted a few minutes after it finishes:
+
+  $ kubectl logs --namespace {{ .Release.Namespace }} job/{{ include "genoa.fullname" . }}
+{{- if not .Values.genoa.adminDatabaseURL.secretName }}
+
+WARNING: genoa.adminDatabaseURL.secretName is not set, so commands that need the
+admin database, such as EnsureDatabase, will fail.
+{{- end }}
+{{- if not .Values.genoa.commands }}
+
+WARNING: genoa.commands is empty, so the job does nothing.
+{{- end }}
