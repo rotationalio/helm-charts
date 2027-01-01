@@ -36,7 +36,6 @@ The key fingerprint is `6269 E722 CD46 D381 6B22  82F8 2746 0CFF 74C9 198B`.
 
 - [Endeavor](charts/endeavor/README.md)
 - [Quarterdeck](charts/quarterdeck/README.md)
-- [FanTail](charts/fantail/README.md)
 - [Honu](charts/honu/README.md)
 - [Linode ACME Webhook for cert-manager](charts/acme-linode/README.md)
 - [Geoping](charts/geoping/README.md)

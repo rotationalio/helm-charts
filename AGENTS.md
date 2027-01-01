@@ -135,7 +135,7 @@ kind delete cluster --name charts-test --kubeconfig "$KUBECONFIG"
 unset KUBECONFIG
 ```
 
-`.github/ci/setup.sh` installs cert-manager and the Traefik resource types, then creates Postgres and the placeholder Secrets that the `ci/all-values.yaml` files refer to (`.github/ci/fixtures.yaml`). It refuses to run outside a `kind` cluster. If a chart's CI values need a new Secret, add it there with a placeholder value. CI does not install `imgtag`, which needs a real Google Cloud Storage bucket.
+`.github/ci/setup.sh` installs cert-manager and the Traefik resource types, then creates Postgres and the placeholder Secrets that the `ci/all-values.yaml` files refer to (`.github/ci/fixtures.yaml`). It refuses to run outside a `kind` cluster. If a chart's CI values need a new Secret, add it there with a placeholder value.
 
 Run these in one shell so that `KUBECONFIG` stays set. A ready pod does not show that the application works: for behavior you changed, such as authentication or TLS, install with `helm install`, port forward and make requests.
 

@@ -55,6 +55,5 @@ jobs:
 
       - name: Run chart-testing (install)
         if: steps.list-changed.outputs.changed == 'true'
-        # Library charts (opentelemetry) cannot be installed. imgtag downloads
-        # from a Google Cloud Storage bucket at startup, so it is only linted.
-        run: ct install --target-branch ${{ github.event.repository.default_branch }} --excluded-charts opentelemetry,imgtag --namespace charts-ci --helm-extra-args "--timeout 180s"
+        # Library charts (opentelemetry) cannot be installed.
+        run: ct install --target-branch ${{ github.event.repository.default_branch }} --excluded-charts opentelemetry --namespace charts-ci --helm-extra-args "--timeout 180s"
