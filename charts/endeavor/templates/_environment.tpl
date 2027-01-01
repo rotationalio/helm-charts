@@ -232,7 +232,7 @@ env:
         name: {{ .Values.secrets.aws.secretName }}
         key: {{ .Values.secrets.aws.secretAccessKeyKey }}
   {{- end }}
-  {{- include "opentelemetry.environment" . | nindent 2 -}}
+  {{- include "telemetry.environment" . | nindent 2 -}}
 {{- end -}}
 
 {{- define "endeavor.logLevel" -}}

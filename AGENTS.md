@@ -31,7 +31,7 @@ Local dependencies use `repository: file://../<name>`.
 
 | Chart | Used by |
 |---|---|
-| `opentelemetry` (library) | `beacon`, `endeavor`, `honu`, `quarterdeck` |
+| `telemetry` (library) | `beacon`, `endeavor`, `honu`, `quarterdeck` |
 | `quarterdeck` | `endeavor` |
 | `genoa` | `endeavor` |
 | `regioninfo` | `geoping` |
@@ -118,7 +118,7 @@ ct list-changed --target-branch main
 ct lint --target-branch main
 ```
 
-Omit `-f` for a chart without `ci/all-values.yaml`. Library charts (`opentelemetry`) can be linted but not rendered.
+Omit `-f` for a chart without `ci/all-values.yaml`. Library charts (`telemetry`) can be linted but not rendered.
 
 `helm template` only renders the default paths. Also render with optional features turned on using `--set` (ingress, TLS, secret references), and read the output.
 

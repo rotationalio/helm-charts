@@ -30,9 +30,9 @@ appVersion: "1.0.0"
 # Dependencies that the chart uses to render additional templates.
 # Use helm dep update to ensure the Chart.lock file is up to date.
 dependencies:
-  - name: opentelemetry
+  - name: telemetry
     version: ~1.0
-    repository: file://../opentelemetry
+    repository: file://../telemetry
     condition: opentelemetry.enabled
   - name: regioninfo
     version: ~1.1
