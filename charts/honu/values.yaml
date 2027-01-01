@@ -2,14 +2,14 @@
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
-# Name overrides: by default the name for most objects will be release-endeavor. It is
+# Name overrides: by default the name for most objects will be release-honu. It is
 # recommended to create a descriptive release name, but if you must override the names
-# separate from the release, you can set nameOverride. To remove the -endeavor suffix
+# separate from the release, you can set nameOverride. To remove the -honu suffix
 # set the fullnameOverride to the name you want.
 nameOverride: ""
 fullnameOverride: ""
 
-# # Environment should be set to "demo", "development", "staging", or "production".
+# Environment should be set to "demo", "development", "staging", or "production".
 # environment: "production"
 
 # This will set the replicaset count more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
@@ -28,7 +28,12 @@ imagePullSecrets: []
 
 # Set the Honu specific configuration.
 honu:
+  # The unique process ID of this replica; it must not be 0.
   pid: 24
+
+  # REQUIRED: the region the replica runs in, by name (e.g. gcp-us-east-1b) or by
+  # region code. Honu will not start without a known region.
+  region: ""
 
   # Maintenance mode can be used to run the pod without starting the service for debugging
   maintenance: false
@@ -37,14 +42,57 @@ honu:
   logLevel: info
   consoleLog: false
 
+  # Use Google Cloud Logging field names and severity levels.
+  googleLog: false
+
   readTimeOut: 20s
   writeTimeOut: 20s
   idleTimeOut: 10m
 
+  # Maximum size in bytes of an object document in a request body (default 16 MiB).
+  maxDocumentSize: 16777216
+
   store:
     readOnly: false
-    dataPath: /data/db/honu.db
-    concurrency: 1024
+    # The directory that holds the databases and the signing key seeds of the replica.
+    # It must be on the persistent volume (see storage.nodeData.mountPath).
+    dataDir: /data/db
+
+  # Every API route except status, health probes and authentication requires a token.
+  auth:
+    # The bootstrap admin user, created only when the replica has no users. Set both
+    # the username and password or neither; without them on a new replica there is no
+    # user and the API cannot be used. Changing these values later does not change an
+    # existing user. Use secretKeyRef ({name: "", key: ""}) rather than value to keep
+    # credentials out of the release values.
+    adminUsername:
+      value: ""
+      secretKeyRef: null
+    adminPassword:
+      value: ""
+      secretKeyRef: null
+
+    # How long an issued token is valid.
+    tokenLifetime: 1h
+    # How long before a signing key is used that its successor is created.
+    keyLeadTime: 24h
+    # How long a signing key is valid; must be longer than keyLeadTime.
+    keyLifetime: 384h
+
+  # TLS is disabled unless secretName is set. Credentials and tokens are sent with each
+  # request, so use TLS (here or at the ingress) to protect them.
+  tls:
+    # An existing secret with a single PEM file that contains, in this order: the leaf
+    # certificate, intermediate CA certificates, root CA certificate and the leaf private
+    # key. This is not the format of a kubernetes.io/tls secret.
+    secretName: ""
+    # The key of the PEM file in the secret.
+    key: chain.pem
+    # The directory the secret is mounted to.
+    mountPath: /data/certs
+    # Require clients to present a certificate issued by the CA in the chain. HTTP
+    # probes cannot present one, so the probes are replaced with TCP socket checks.
+    verifyClients: false
 
 # Additional pod spec configuration
 pod:
@@ -79,27 +127,30 @@ ingress:
   enabled: false
   apiVersion: traefik.io/v1alpha1
   className: IngressRoute
+  # Required if the ingress is enabled.
+  hostname: ""
   annotations: {}
   entryPoints:
     - websecure
   tls: {}
 
-# The liveness probe requires Endeavor to be running.
+# The liveness probe requires Honu to be running. The scheme is set to HTTPS
+# automatically when honu.tls is configured.
 livenessProbe:
   httpGet:
     path: /livez
-    port: 3264
+    port: http
     httpHeaders:
     - name: X-Kubernetes-Probe
       value: liveness
   initialDelaySeconds: 2
   periodSeconds: 10
 
-# The readiness probe requires Endeavor to be running and connected to the database.
+# The readiness probe requires Honu to be running and connected to the database.
 readinessProbe:
   httpGet:
     path: /readyz
-    port: 3264
+    port: http
     httpHeaders:
     - name: X-Kubernetes-Probe
       value: readiness

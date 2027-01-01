@@ -56,6 +56,11 @@ Volume mounts for the database
 {{- define "honu.volumeMounts" -}}
 volumeMounts:
   {{- include "honu.volumeMounts.nodeData" . | nindent 2 }}
+  {{- if .Values.honu.tls.secretName }}
+  - name: tls
+    mountPath: {{ .Values.honu.tls.mountPath }}
+    readOnly: true
+  {{- end }}
 {{- end }}
 
 {{/*
@@ -64,4 +69,21 @@ Volume mounts for the database
 {{- define "honu.volumeMounts.nodeData" -}}
 - name: {{ include "honu.name" . }}
   mountPath: {{ .Values.storage.nodeData.mountPath }}
+{{- end }}
+
+{{/*
+A liveness or readiness probe adjusted for TLS: HTTP probes use HTTPS, and are
+replaced with TCP socket probes if the server requires client certificates.
+*/}}
+{{- define "honu.probe" -}}
+{{- $probe := deepCopy .probe -}}
+{{- if and .tls.secretName $probe.httpGet -}}
+{{- if .tls.verifyClients -}}
+{{- $_ := set $probe "tcpSocket" (dict "port" $probe.httpGet.port) -}}
+{{- $_ := unset $probe "httpGet" -}}
+{{- else -}}
+{{- $_ := set $probe.httpGet "scheme" "HTTPS" -}}
+{{- end -}}
+{{- end -}}
+{{- toYaml $probe -}}
 {{- end }}

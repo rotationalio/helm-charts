@@ -1,6 +1,6 @@
 {{- if .Values.ingress.enabled -}}
 apiVersion: {{ .Values.ingress.apiVersion }}
-kind: Ingress
+kind: {{ default "IngressRoute" .Values.ingress.className }}
 metadata:
   name: {{ include "honu.fullname" . }}
   labels:
@@ -13,11 +13,14 @@ spec:
   entryPoints:
     {{- toYaml .Values.ingress.entryPoints | nindent 4 }}
   routes:
-    - match: Host(`{{ include "honu.hostname" . }}`)
+    - match: Host(`{{ required "ingress.hostname is required when the ingress is enabled" .Values.ingress.hostname }}`)
       kind: Rule
       services:
         - name: {{ include "honu.fullname" . }}
           port: {{ .Values.service.port }}
+          {{- if .Values.honu.tls.secretName }}
+          scheme: https
+          {{- end }}
   {{- with .Values.ingress.tls }}
   tls:
     {{- toYaml . | nindent 4 }}
