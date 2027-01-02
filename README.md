@@ -87,6 +87,26 @@ Some key differences from the scaffold that `helm create` uses by default:
 - An `app` dictionary for application-specific values
 - A ConfigMap for non-secret environment variables
 
+### Shared charts and dependencies
+
+Charts depend on the published copies of each other, so a chart changes only when you update its pin. Give every dependency an exact version from the Rotational repository:
+
+```yaml
+dependencies:
+  - name: telemetry
+    version: 1.0.0
+    repository: https://helm.rotational.dev
+```
+
+CI rejects a version range or a `file://` path. Run `scripts/check-dependencies.sh` to check locally.
+
+Changing a shared chart takes two pull requests:
+
+1. Change the shared chart and merge it, which publishes the new version.
+2. Update the pin in each chart that should use it, run `helm dependency update` on that chart, and bump its version.
+
+Add the repository once with `helm repo add rotational https://helm.rotational.dev` before you build dependencies.
+
 ### Application configuration
 
 Put values that all Rotational microservices share in `global`, and application-specific values in `app`.

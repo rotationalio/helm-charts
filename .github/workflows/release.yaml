@@ -40,6 +40,11 @@ jobs:
           GPG_KEYRING_BASE64: "${{ secrets.GPG_KEYRING_BASE64 }}"
           GPG_PASSPHRASE: "${{ secrets.GPG_PASSPHRASE }}"
 
+      # chart-releaser builds each chart's dependencies before packaging it, which
+      # fails unless their repository has been added.
+      - name: Add the chart repository
+        run: helm repo add rotational https://helm.rotational.dev
+
       - name: Run chart-releaser
         uses: helm/chart-releaser-action@92c6b97fa9f664492a2592e0d1d80bc6bf378957 # v1.9.0
         with:

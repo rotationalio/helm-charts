@@ -1,12 +1,12 @@
 dependencies:
 - name: quarterdeck
-  repository: file://../quarterdeck
+  repository: https://helm.rotational.dev
   version: 0.21.0
 - name: genoa
-  repository: file://../genoa
+  repository: https://helm.rotational.dev
   version: 1.6.0
 - name: telemetry
-  repository: file://../telemetry
+  repository: https://helm.rotational.dev
   version: 1.0.0
-digest: sha256:986b4db14890a52b2a2f85247cba597e472f85b47fadb3a04bbdeb367d2ea441
-generated: "2027-01-01T16:15:48.063404-06:00"
+digest: sha256:1a641813ac873a13aef5812d0b7184c05c5ac1f0762f732c5588896a9cbc87d6
+generated: "2027-01-01T18:59:18.477631-06:00"
