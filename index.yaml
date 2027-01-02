@@ -3732,6 +3732,33 @@ entries:
         url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
     apiVersion: v2
     appVersion: 0.9.1
+    created: "2027-01-02T02:37:26.643235636Z"
+    dependencies:
+    - name: telemetry
+      repository: https://helm.rotational.dev
+      version: 1.0.0
+    description: Adaptive consistency replication with reinforcement learning for
+      large scale globally distributed storage
+    digest: 52093a2ea91c945de0969dc4ce6f1c0711cf57984deb3b6a7f4385f4df058c86
+    home: https://honudb.dev/
+    icon: https://honudb.dev/favicon/favicon-96x96.png
+    maintainers:
+    - email: support@rotational.io
+      name: rotationalio
+    name: honu
+    sources:
+    - https://github.com/rotationalio/honu
+    - https://github.com/rotationalio/pyhonu
+    type: application
+    urls:
+    - https://github.com/rotationalio/helm-charts/releases/download/honu-0.11.1/honu-0.11.1.tgz
+    version: 0.11.1
+  - annotations:
+      artifacthub.io/signKey: |
+        fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
+        url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
+    apiVersion: v2
+    appVersion: 0.9.1
     created: "2027-01-02T01:18:02.688828827Z"
     dependencies:
     - name: telemetry
@@ -5160,4 +5187,4 @@ entries:
     urls:
     - https://github.com/rotationalio/helm-charts/releases/download/vanity-1.2.0/vanity-1.2.0.tgz
     version: 1.2.0
-generated: "2027-01-02T01:18:03.10544257Z"
+generated: "2027-01-02T02:37:26.643817744Z"
