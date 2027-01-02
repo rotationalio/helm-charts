@@ -1,6 +1,6 @@
 dependencies:
 - name: telemetry
-  repository: file://../telemetry
+  repository: https://helm.rotational.dev
   version: 1.0.0
-digest: sha256:e5ce759842960fd8e189ce7a6c99105eb7e021b50146730f20e6086cd3bd690b
-generated: "2027-01-01T15:55:39.180438-06:00"
+digest: sha256:0e0d10bb51480560d250dbf09c8d003b85040879dfad07fc014e03008ebb47dd
+generated: "2027-01-01T18:55:47.167855-06:00"
