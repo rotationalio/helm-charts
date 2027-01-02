@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Renders each chart with its optional settings turned on, one at a time. CI
-# otherwise only renders a chart with its ci/all-values.yaml.
+# Renders each chart with its optional settings turned on, one at a time, and
+# validates the output against the Kubernetes and custom resource schemas. CI
+# otherwise only renders a chart with its ci/all-values.yaml. Install the tools
+# first with scripts/install-tools.sh.
 #
 # Without arguments, checks every chart in charts/ and one generated from each
 # scaffold in starters/. Otherwise, checks the given chart directories.
@@ -20,6 +22,22 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 options="${CHECK_OPTIONS:-$root/.github/ci/options}"
 known="${CHECK_KNOWN_FAILURES:-$root/.github/ci/known-failures.txt}"
+kubeconform="$root/bin/kubeconform"
+
+# The version of the kind cluster that CI installs the charts in.
+kubernetes=1.37.0
+
+# Schemas are pinned to commits, so that a check does not change on its own.
+kubernetes_schemas=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936
+kubernetes_schemas+='/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix}}/{{.ResourceKind}}{{.KindSuffix}}.json'
+# Traefik, cert-manager and Gateway API.
+crd_schemas=https://raw.githubusercontent.com/datreeio/CRDs-catalog/30883252474b5f2f5eba6a187d7bdc40da0678da
+crd_schemas+='/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+
+if [[ ! -x "$kubeconform" ]]; then
+  echo "bin/kubeconform is missing: run scripts/install-tools.sh" >&2
+  exit 1
+fi
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -129,6 +147,16 @@ if [[ $# -eq 0 ]]; then
       fail "$(basename "$known") lists $name, but there is no such chart"
     fi
   done < <(known_entries | awk '{ print $1 }' | sort -u)
+fi
+
+# Validate everything that rendered, in one run so that each schema is only
+# downloaded once. -strict also rejects unknown and duplicated fields.
+if ! (cd "$tmp/rendered" && "$kubeconform" -strict -summary \
+  -kubernetes-version "$kubernetes" \
+  -schema-location "$kubernetes_schemas" \
+  -schema-location "$crd_schemas" \
+  .); then
+  fail "some manifests are not valid: the files above are <chart>/<option>.yaml"
 fi
 
 echo "rendered $renders combinations: $listed known failures, $failures errors"

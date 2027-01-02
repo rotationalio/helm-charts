@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tests scripts/check-manifests.sh against a small chart whose "broken" option
-# produces invalid YAML.
+# Tests scripts/check-manifests.sh against a small chart whose options produce
+# invalid YAML or invalid manifests.
 set -euo pipefail
 
 check="$(cd "$(dirname "$0")" && pwd)/check-manifests.sh"
@@ -19,6 +19,24 @@ data:
   key: value
 {{- if .Values.broken }}
  bad: indentation
+{{- end }}
+{{- if .Values.number }}
+  number: 5
+{{- end }}
+{{- if .Values.duplicate }}
+  key: again
+{{- end }}
+{{- with .Values.entryPoint }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: example
+spec:
+  routes:
+    - match: Host(`example.com`)
+      kind: Rule
+      {{ . }}: []
 {{- end }}
 TEMPLATE
 
@@ -52,6 +70,20 @@ run "a listed option that does not exist fails" 1 "there is no such option" \
 
 printf 'broken: false\n' > "$tmp/options/common/broken.yaml"
 run "a chart's option overrides the common one" 1 "example broken does not render" ""
+rm "$tmp/options/common/broken.yaml" "$tmp/options/example/broken.yaml"
+
+# invalid <description> <values> <expected exit status> <expected output>: checks
+# the chart with one option, which renders but may not be valid.
+invalid() {
+  printf '%s\n' "$2" > "$tmp/options/example/invalid.yaml"
+  run "$1" "$3" "$4" ""
+}
+
+invalid "a wrong type fails" "number: true" 1 "example/invalid.yaml - ConfigMap example is invalid"
+invalid "a duplicated field fails" "duplicate: true" 1 'key "key" already set'
+invalid "a valid custom resource succeeds" "entryPoint: services" 0 "Valid: 4, Invalid: 0"
+# A route has no such field, so only the IngressRoute schema can reject it.
+invalid "an invalid custom resource fails" "entryPoint: notAField" 1 "IngressRoute example is invalid"
 
 if [[ $failures -ne 0 ]]; then
   exit 1
