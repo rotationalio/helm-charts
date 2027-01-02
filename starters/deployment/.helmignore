@@ -26,3 +26,7 @@
 *.tmproj
 .vscode/
 .cursor/
+
+# Template tests are not part of the package. The leading slash keeps the
+# connection tests in templates/tests.
+/tests/

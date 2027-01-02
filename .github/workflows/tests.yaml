@@ -45,6 +45,14 @@ jobs:
       - name: Add the chart repository
         run: helm repo add rotational https://helm.rotational.dev
 
+      - name: Install the chart check tools
+        run: scripts/install-tools.sh
+
+      - name: Run template tests
+        run: |
+          scripts/test-check-templates.sh
+          scripts/check-templates.sh
+
       - name: Run chart-testing (lint)
         if: steps.list-changed.outputs.changed == 'true'
         run: |
