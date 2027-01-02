@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Renders each chart with its optional settings turned on, one at a time, and
-# validates the output against the Kubernetes and custom resource schemas. CI
-# otherwise only renders a chart with its ci/all-values.yaml. Install the tools
-# first with scripts/install-tools.sh.
+# checks the output with kubeconform (Kubernetes and custom resource schemas) and
+# kube-linter (security and reliability rules). CI otherwise only renders a chart
+# with its ci/all-values.yaml. Install the tools first with
+# scripts/install-tools.sh.
 #
 # Without arguments, checks every chart in charts/ and one generated from each
 # scaffold in starters/. Otherwise, checks the given chart directories.
@@ -16,13 +17,20 @@
 # .github/ci/known-failures.txt. A listed render that succeeds is also an error,
 # so that fixing a defect removes its entry.
 #
-# CHECK_OPTIONS and CHECK_KNOWN_FAILURES override those two paths, for tests.
+# A chart that does not yet pass a kube-linter check is exempt from it with a line
+# "<chart> <check>" in .github/ci/kube-linter-exemptions.txt. An exemption from a
+# check that the chart passes is also an error.
+#
+# CHECK_OPTIONS, CHECK_KNOWN_FAILURES and CHECK_EXEMPTIONS override those paths,
+# for tests.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 options="${CHECK_OPTIONS:-$root/.github/ci/options}"
 known="${CHECK_KNOWN_FAILURES:-$root/.github/ci/known-failures.txt}"
+exemptions="${CHECK_EXEMPTIONS:-$root/.github/ci/kube-linter-exemptions.txt}"
 kubeconform="$root/bin/kubeconform"
+kube_linter="$root/bin/kube-linter"
 
 # The version of the kind cluster that CI installs the charts in.
 kubernetes=1.37.0
@@ -34,10 +42,12 @@ kubernetes_schemas+='/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix
 crd_schemas=https://raw.githubusercontent.com/datreeio/CRDs-catalog/30883252474b5f2f5eba6a187d7bdc40da0678da
 crd_schemas+='/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
 
-if [[ ! -x "$kubeconform" ]]; then
-  echo "bin/kubeconform is missing: run scripts/install-tools.sh" >&2
-  exit 1
-fi
+for tool in "$kubeconform" "$kube_linter"; do
+  if [[ ! -x "$tool" ]]; then
+    echo "bin/$(basename "$tool") is missing: run scripts/install-tools.sh" >&2
+    exit 1
+  fi
+done
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -57,9 +67,9 @@ if [[ $# -eq 0 ]]; then
   done
 fi
 
-# known_entries: the "<chart> <option>" pairs, without comments or blank lines.
-known_entries() {
-  sed -e 's/#.*//' "$known" | awk 'NF { print $1, $2 }'
+# entries <file>: its "<chart> <name>" pairs, without comments or blank lines.
+entries() {
+  sed -e 's/#.*//' "$1" | awk 'NF { print $1, $2 }'
 }
 
 failures=0
@@ -70,6 +80,42 @@ checked=()
 fail() {
   echo "FAIL: $1" >&2
   failures=$((failures + 1))
+}
+
+# lint <chart name>: runs kube-linter on each render of the chart, and compares
+# the checks that fail in any of them with the chart's exemptions.
+lint() {
+  local render status found exempt check
+  : > "$tmp/findings"
+
+  # One file at a time: kube-linter would otherwise match, say, a Service in one
+  # render with a Deployment in another.
+  for render in "$tmp/rendered/$1"/*.yaml; do
+    [[ -f "$render" ]] || continue
+    status=0
+    "$kube_linter" lint --config "$root/.kube-linter.yaml" "$render" > "$tmp/lint" 2>&1 || status=$?
+    if [[ $status -ne 0 ]]; then
+      if ! grep -F '(check: ' "$tmp/lint" >> "$tmp/findings"; then
+        fail "kube-linter could not check $1"
+        sed 's/^/    /' "$tmp/lint" >&2
+      fi
+    fi
+  done
+
+  found="$(sed -n 's/.*(check: \([a-z0-9-]*\),.*/\1/p' "$tmp/findings" | sort -u)"
+  exempt="$(entries "$exemptions" | awk -v chart="$1" '$1 == chart { print $2 }')"
+
+  for check in $found; do
+    if ! grep -qx -- "$check" <<< "$exempt"; then
+      fail "$1 fails the kube-linter check $check, for example:"
+      grep -m 1 -F "(check: $check," "$tmp/findings" | sed "s|^$tmp/rendered/|    |" >&2
+    fi
+  done
+  for check in $exempt; do
+    if ! grep -qx -- "$check" <<< "$found"; then
+      fail "$1 passes the kube-linter check $check now: remove it from $(basename "$exemptions")"
+    fi
+  done
 }
 
 for chart in "${charts[@]}"; do
@@ -109,7 +155,7 @@ for chart in "${charts[@]}"; do
     done
 
     is_known=false
-    if grep -qx -- "$name $option" <<< "$(known_entries)"; then
+    if grep -qx -- "$name $option" <<< "$(entries "$known")"; then
       is_known=true
     fi
 
@@ -137,16 +183,20 @@ for chart in "${charts[@]}"; do
     if [[ "$option" != default ]] && ! grep -qx -- "$option" <<< "$names"; then
       fail "$(basename "$known") lists $name $option, but there is no such option"
     fi
-  done < <(known_entries | awk -v chart="$name" '$1 == chart { print $2 }')
+  done < <(entries "$known" | awk -v chart="$name" '$1 == chart { print $2 }')
+
+  lint "$name"
 done
 
 # Likewise for an entry whose chart is gone. Only a run of every chart can tell.
 if [[ $# -eq 0 ]]; then
-  while read -r name; do
-    if [[ " ${checked[*]} " != *" $name "* ]]; then
-      fail "$(basename "$known") lists $name, but there is no such chart"
-    fi
-  done < <(known_entries | awk '{ print $1 }' | sort -u)
+  for file in "$known" "$exemptions"; do
+    while read -r name; do
+      if [[ " ${checked[*]} " != *" $name "* ]]; then
+        fail "$(basename "$file") lists $name, but there is no such chart"
+      fi
+    done < <(entries "$file" | awk '{ print $1 }' | sort -u)
+  done
 fi
 
 # Validate everything that rendered, in one run so that each schema is only

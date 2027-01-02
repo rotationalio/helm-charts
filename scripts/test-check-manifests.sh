@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests scripts/check-manifests.sh against a small chart whose options produce
-# invalid YAML or invalid manifests.
+# invalid YAML, invalid manifests or insecure workloads.
 set -euo pipefail
 
 check="$(cd "$(dirname "$0")" && pwd)/check-manifests.sh"
@@ -38,15 +38,44 @@ spec:
       kind: Rule
       {{ . }}: []
 {{- end }}
+{{- with .Values.workload }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: example
+spec:
+  selector:
+    matchLabels:
+      app: example
+  template:
+    metadata:
+      labels:
+        app: example
+    spec:
+      containers:
+        - name: example
+          image: example.com/example:1.0.0
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 16Mi}
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            privileged: {{ eq . "privileged" }}
+{{- end }}
 TEMPLATE
 
 failures=0
 
 # run <description> <expected exit status> <expected output> <known failures>
+# [<kube-linter exemptions>]
 run() {
   local status=0
   printf '%s\n' "$4" > "$tmp/known-failures.txt"
+  printf '%s\n' "${5:-}" > "$tmp/exemptions.txt"
   CHECK_OPTIONS="$tmp/options" CHECK_KNOWN_FAILURES="$tmp/known-failures.txt" \
+    CHECK_EXEMPTIONS="$tmp/exemptions.txt" \
     "$check" "$chart" > "$tmp/output" 2>&1 || status=$?
   if [[ $status -ne $2 ]] || ! grep -q -- "$3" "$tmp/output"; then
     echo "FAIL: $1: expected exit status $2 and '$3', got status $status" >&2
@@ -84,6 +113,19 @@ invalid "a duplicated field fails" "duplicate: true" 1 'key "key" already set'
 invalid "a valid custom resource succeeds" "entryPoint: services" 0 "Valid: 4, Invalid: 0"
 # A route has no such field, so only the IngressRoute schema can reject it.
 invalid "an invalid custom resource fails" "entryPoint: notAField" 1 "IngressRoute example is invalid"
+rm "$tmp/options/example/invalid.yaml"
+
+# Both kube-linter checks that a privileged container fails.
+privileged="$(printf 'example privileged-container\nexample privilege-escalation-container')"
+
+printf 'workload: restricted\n' > "$tmp/options/example/workload.yaml"
+run "a secure workload succeeds" 0 "0 errors" ""
+run "an exemption from a check that passes fails" 1 "passes the kube-linter check" "" \
+  "example privileged-container"
+
+printf 'workload: privileged\n' > "$tmp/options/example/workload.yaml"
+run "a privileged container fails" 1 "fails the kube-linter check privileged-container" ""
+run "an exempted check succeeds" 0 "0 errors" "" "$privileged"
 
 if [[ $failures -ne 0 ]]; then
   exit 1
