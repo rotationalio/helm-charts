@@ -1,0 +1,7 @@
+# The two are alternatives, and some CI values turn the ingress on.
+ingress:
+  enabled: false
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: gateway

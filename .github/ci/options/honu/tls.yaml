@@ -1,0 +1,4 @@
+honu:
+  tls:
+    secretName: example
+    verifyClients: true

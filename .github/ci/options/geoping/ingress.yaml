@@ -1,0 +1,5 @@
+ingress:
+  web:
+    hostname: web.example.com
+  grpc:
+    hostname: grpc.example.com

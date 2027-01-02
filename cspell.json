@@ -54,9 +54,11 @@
     "sendgrid",
     "serviceaccount",
     "slugified",
+    "statefulset",
     "subchart",
     "Subcharts",
     "syncwave",
+    "tolerations",
     "tunables",
     "websecure"
   ],

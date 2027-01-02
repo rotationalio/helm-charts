@@ -1,0 +1,5 @@
+annotations:
+  example.com/workload: "true"
+pod:
+  annotations:
+    example.com/pod: "true"
