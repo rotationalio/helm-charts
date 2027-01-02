@@ -9,9 +9,11 @@ Add the chart as a dependency:
 ```yaml
 dependencies:
   - name: telemetry
-    version: ~1.0
-    repository: file://../telemetry
+    version: 1.0.0
+    repository: https://helm.rotational.dev
 ```
+
+Pin an exact version. [Telemetry's releases](https://github.com/rotationalio/helm-charts/releases?q=telemetry) list the versions.
 
 Then include the variables in the container's `env` list:
 

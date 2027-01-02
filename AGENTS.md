@@ -20,6 +20,7 @@ charts/<name>/          one directory per chart
 cr.yaml                 chart-releaser configuration (charts are signed)
 artifacthub-repo.yml    Artifact Hub metadata
 scripts/create.sh       creates a chart from a scaffold
+scripts/check-dependencies.sh  rejects unpinned dependencies (CI runs it and its test)
 starters/<scaffold>/    scaffolds for new charts
 README.md               usage, chart index and developer guide
 cspell.json             spelling configuration and accepted words
@@ -29,7 +30,7 @@ Not every chart has every file.
 
 ### Chart dependencies
 
-Local dependencies use `repository: file://../<name>`.
+Charts depend on the published copies of each other. Give every dependency an exact `version`, such as `1.0.0`, and `repository: https://helm.rotational.dev`. Do not use a version range or a `file://` path; CI rejects both.
 
 | Chart | Used by |
 |---|---|
@@ -93,13 +94,17 @@ Versions that were already released stay in the chart repository.
 1. Compare the application's configuration between the current `appVersion` and the new release: added, renamed, removed and newly required settings, plus changes to ports, probes, storage paths and data formats.
 2. Update the templates, `values.yaml`, `ci/all-values.yaml`, the chart's `README.md` and `templates/NOTES.txt`. Call out breaking changes and data migrations in the README and the pull request.
 3. Bump `version`, and `appVersion` if the application changed.
-4. If you changed a chart that others depend on, check each dependent in the table above. Its version range in `Chart.yaml` must allow the new version, and its lock file must be refreshed:
+4. If you changed a chart that others depend on, its dependents keep the version they pin. Release the change in two steps:
 
-   ```sh
-   helm dependency update charts/<dependent>
-   ```
+   1. Merge the pull request for the shared chart, and wait for the release workflow to publish it.
+   2. In a later pull request, set the new version in each dependent's `Chart.yaml`, refresh its lock file, and bump its `version`:
 
-   Commit the new `Chart.lock` and bump the dependent's `version`. A stale lock fails CI with `can't get a valid version for dependency`.
+      ```sh
+      helm repo update rotational
+      helm dependency update charts/<dependent>
+      ```
+
+   A dependent cannot pin a version that is not published yet. Commit the new `Chart.lock`; a stale lock fails CI.
 5. Run the checks below.
 
 ## Checking charts
@@ -112,6 +117,9 @@ helm repo add rotational https://helm.rotational.dev
 
 # Build dependencies (charts with a Chart.lock)
 helm dependency build charts/<name>
+
+# Check that dependencies are pinned
+scripts/check-dependencies.sh
 
 # Lint and render
 helm lint charts/<name> -f charts/<name>/ci/all-values.yaml
