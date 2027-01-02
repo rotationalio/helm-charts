@@ -1,0 +1,94 @@
+suite: honu statefulset
+templates:
+  - templates/statefulset.yaml
+release:
+  name: test
+set:
+  honu.region: localhost
+tests:
+  - it: requires a region
+    set:
+      honu.region: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: honu.region is required
+
+  - it: rejects an admin username without a password
+    set:
+      honu.auth.adminUsername.value: admin
+    asserts:
+      - failedTemplate:
+          errorMessage: set both honu.auth.adminUsername and honu.auth.adminPassword, or neither
+
+  - it: rejects an admin password without a username
+    set:
+      honu.auth.adminPassword.secretKeyRef: {name: admin, key: password}
+    asserts:
+      - failedTemplate:
+          errorMessage: set both honu.auth.adminUsername and honu.auth.adminPassword, or neither
+
+  - it: rejects client verification without a certificate
+    set:
+      honu.tls.verifyClients: true
+    asserts:
+      - failedTemplate:
+          errorMessage: honu.tls.verifyClients requires honu.tls.secretName
+
+  - it: probes over HTTP without TLS
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /livez
+      - notExists:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.scheme
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /readyz
+      - notExists:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.scheme
+      - notExists:
+          path: spec.template.spec.volumes
+
+  - it: probes over HTTPS with TLS
+    set:
+      honu.tls.secretName: honu-tls
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.scheme
+          value: HTTPS
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.scheme
+          value: HTTPS
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HONU_TLS_CHAIN_PATH
+            value: /data/certs/chain.pem
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: tls
+            mountPath: /data/certs
+            readOnly: true
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: tls
+            secret:
+              secretName: honu-tls
+
+  - it: probes the TCP socket when client certificates are required
+    set:
+      honu.tls.secretName: honu-tls
+      honu.tls.verifyClients: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.tcpSocket.port
+          value: http
+      - notExists:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.tcpSocket.port
+          value: http
+      - notExists:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet

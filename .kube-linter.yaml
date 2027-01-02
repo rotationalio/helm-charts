@@ -1,0 +1,7 @@
+# Configuration for kube-linter, which scripts/check-manifests.sh runs on every
+# render. Charts get the default checks of the pinned version.
+#
+# Do not exclude a check here: that would turn it off for every chart. Exempt a
+# chart from a check in .github/ci/kube-linter-exemptions.txt instead.
+checks:
+  doNotAutoAddDefaults: false

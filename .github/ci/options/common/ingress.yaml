@@ -1,0 +1,7 @@
+ingress:
+  enabled: true
+  hostname: app.example.com
+  annotations:
+    example.com/ingress: "true"
+  tls:
+    secretName: tls-certs

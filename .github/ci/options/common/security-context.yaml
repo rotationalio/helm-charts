@@ -1,0 +1,6 @@
+pod:
+  securityContext:
+    runAsNonRoot: true
+containers:
+  securityContext:
+    allowPrivilegeEscalation: false

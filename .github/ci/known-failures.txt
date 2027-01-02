@@ -1,0 +1,13 @@
+# Renders that fail today, as "<chart> <option>". scripts/check-manifests.sh
+# fails if a listed render starts working, so remove its line with the fix.
+
+# SC-42603: wrong indentation in templates/statefulset.yaml
+quarterdeck affinity
+quarterdeck all-annotations
+quarterdeck annotations
+quarterdeck node-selector
+quarterdeck pod-annotations
+quarterdeck tolerations
+
+# SC-42606: secrets.databasePassword.secretKey is missing from the values
+endeavor database-password

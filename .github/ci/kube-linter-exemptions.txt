@@ -1,0 +1,72 @@
+# Checks that a chart does not pass yet, as "<chart> <check>". Every other
+# kube-linter check applies to it. scripts/check-manifests.sh fails if a chart
+# passes a check it is exempt from, so remove the line with the fix.
+#
+# dangling-service is a false report: the workload sets metadata.namespace and
+# the Service does not, so kube-linter does not match them.
+
+# SC-42607: secure defaults and a pinned test image in the scaffold
+check-deployment latest-tag
+check-deployment no-read-only-root-fs
+check-deployment run-as-non-root
+check-deployment unset-cpu-requirements
+check-deployment unset-memory-requirements
+
+# SC-42612
+vanity no-read-only-root-fs
+vanity run-as-non-root
+vanity unset-cpu-requirements
+vanity unset-memory-requirements
+
+# SC-42613
+geoping no-read-only-root-fs
+geoping run-as-non-root
+geoping unset-cpu-requirements
+geoping unset-memory-requirements
+
+# SC-42614
+rotational-api no-read-only-root-fs
+rotational-api run-as-non-root
+rotational-api unset-cpu-requirements
+rotational-api unset-memory-requirements
+
+# SC-42615. env-var-secret reports variables that only name a Secret.
+acme-linode env-var-secret
+acme-linode no-read-only-root-fs
+acme-linode run-as-non-root
+acme-linode unset-cpu-requirements
+acme-linode unset-memory-requirements
+
+# SC-42619
+honu dangling-service
+honu no-read-only-root-fs
+honu run-as-non-root
+honu unset-cpu-requirements
+honu unset-memory-requirements
+
+# SC-42620
+beacon dangling-service
+beacon no-read-only-root-fs
+beacon run-as-non-root
+beacon unset-cpu-requirements
+beacon unset-memory-requirements
+
+# SC-42621
+quarterdeck dangling-service
+quarterdeck no-read-only-root-fs
+quarterdeck run-as-non-root
+quarterdeck unset-cpu-requirements
+quarterdeck unset-memory-requirements
+
+# SC-42622
+endeavor dangling-service
+endeavor no-read-only-root-fs
+endeavor run-as-non-root
+endeavor unset-cpu-requirements
+endeavor unset-memory-requirements
+
+# Genoa only gets fixes and metadata, and Beacon will replace it (epic 41961).
+genoa no-read-only-root-fs
+genoa run-as-non-root
+genoa unset-cpu-requirements
+genoa unset-memory-requirements

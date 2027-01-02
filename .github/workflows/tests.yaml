@@ -45,6 +45,19 @@ jobs:
       - name: Add the chart repository
         run: helm repo add rotational https://helm.rotational.dev
 
+      - name: Install the chart check tools
+        run: scripts/install-tools.sh
+
+      - name: Run template tests
+        run: |
+          scripts/test-check-templates.sh
+          scripts/check-templates.sh
+
+      - name: Render charts with optional settings
+        run: |
+          scripts/test-check-manifests.sh
+          scripts/check-manifests.sh
+
       - name: Run chart-testing (lint)
         if: steps.list-changed.outputs.changed == 'true'
         run: |
@@ -73,7 +86,4 @@ jobs:
             scaffold=$(basename "$dir")
             scripts/create.sh "$scaffold" "check-$scaffold"
             ct lint --charts "charts/check-$scaffold" --check-version-increment=false
-            # The CI values use the IngressRoute, so render the alternative too.
-            helm template test "charts/check-$scaffold" \
-              --set 'httpRoute.enabled=true,httpRoute.parentRefs[0].name=gateway' > /dev/null
           done

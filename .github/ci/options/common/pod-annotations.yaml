@@ -1,0 +1,3 @@
+pod:
+  annotations:
+    example.com/pod: "true"
