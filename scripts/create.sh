@@ -47,4 +47,4 @@ grep -rl '<CHARTNAME>' "$chart" | while read -r file; do
   mv "$file.tmp" "$file"
 done
 
-helm dependency update --skip-refresh "$chart"
+helm dependency update "$chart"
