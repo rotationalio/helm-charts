@@ -15,7 +15,7 @@ type: application
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
 # Versions are expected to follow Semantic Versioning (https://semver.org/)
-version: 1.9.1
+version: 1.10.0
 
 # This is the version number of the application being deployed. This version number should be
 # incremented each time you make changes to the application. Versions are not expected to
@@ -26,15 +26,15 @@ appVersion: "1.7.0"
 dependencies:
   - name: quarterdeck
     condition: quarterdeck.enabled
-    version: ~0.21
-    repository: file://../quarterdeck
+    version: 0.21.0
+    repository: https://helm.rotational.dev
   - name: genoa
     condition: genoa.enabled
-    version: ~1.6
-    repository: file://../genoa
+    version: 1.6.0
+    repository: https://helm.rotational.dev
   - name: telemetry
-    version: ~1.0
-    repository: file://../telemetry
+    version: 1.0.0
+    repository: https://helm.rotational.dev
 
 # Project Information
 home: https://rotational.io

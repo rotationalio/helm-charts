@@ -4,9 +4,10 @@ This chart deploys Endeavor and the embedded Quarterdeck subchart.
 
 ## Basic usage
 
-Run from the `helm-charts` repository root.
+Run from the `helm-charts` repository root. The dependencies come from the Rotational chart repository, so add it once before building them.
 
 ```bash
+helm repo add rotational https://helm.rotational.dev
 helm dependency build ./charts/endeavor
 helm template myrelease ./charts/endeavor -f ./my-values.yaml --namespace endeavor
 ```

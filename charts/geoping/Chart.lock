@@ -1,6 +1,6 @@
 dependencies:
 - name: regioninfo
-  repository: file://../regioninfo
+  repository: https://helm.rotational.dev
   version: 1.2.1
-digest: sha256:d1653b612f28300314fab2a7e69d2f29556004fa53c650a815729de38b22394a
-generated: "2027-01-01T14:10:21.286175-06:00"
+digest: sha256:397e2da94fdad6b69c6b09988b6bc86caeee390a39e66527a8b4a1f0388b83e7
+generated: "2027-01-01T18:59:17.063053-06:00"
