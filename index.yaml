@@ -138,6 +138,32 @@ entries:
         url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
     apiVersion: v2
     appVersion: 0.2.0
+    created: "2027-01-02T01:18:02.027216924Z"
+    dependencies:
+    - name: telemetry
+      repository: https://helm.rotational.dev
+      version: 1.0.0
+    description: Rotational Beacon — billing, licenses, and deployment management
+      (includes Compass API).
+    digest: 8759ac240d4a6e6654834165780ed5889f19f289477a9b11bd7030c527229840
+    home: https://rotational.io
+    icon: https://rotational.io/img/favicon.png
+    maintainers:
+    - email: support@rotational.io
+      name: rotationalio
+    name: beacon
+    sources:
+    - https://github.com/rotationalio/beacon
+    type: application
+    urls:
+    - https://github.com/rotationalio/helm-charts/releases/download/beacon-0.5.0/beacon-0.5.0.tgz
+    version: 0.5.0
+  - annotations:
+      artifacthub.io/signKey: |
+        fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
+        url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
+    apiVersion: v2
+    appVersion: 0.2.0
     created: "2027-01-01T23:19:13.944157993Z"
     dependencies:
     - name: telemetry
@@ -631,6 +657,40 @@ entries:
     - https://github.com/rotationalio/helm-charts/releases/download/compass-0.2.1/compass-0.2.1.tgz
     version: 0.2.1
   endeavor:
+  - annotations:
+      artifacthub.io/signKey: |
+        fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
+        url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
+    apiVersion: v2
+    appVersion: 1.7.0
+    created: "2027-01-02T01:18:02.246313683Z"
+    dependencies:
+    - condition: quarterdeck.enabled
+      name: quarterdeck
+      repository: https://helm.rotational.dev
+      version: 0.21.0
+    - condition: genoa.enabled
+      name: genoa
+      repository: https://helm.rotational.dev
+      version: 1.6.0
+    - name: telemetry
+      repository: https://helm.rotational.dev
+      version: 1.0.0
+    description: Configure, evaluate, and extend LLMs for business workflows with
+      rigor and speed
+    digest: 908aa9d665d0a1b1d2d4a3ec360529ea3c40514be1321ec1587aacd32a890f0f
+    home: https://rotational.io
+    icon: https://rotational.io/img/favicon.png
+    maintainers:
+    - email: support@rotational.io
+      name: rotationalio
+    name: endeavor
+    sources:
+    - https://github.com/rotationalio/endeavor
+    type: application
+    urls:
+    - https://github.com/rotationalio/helm-charts/releases/download/endeavor-1.10.0/endeavor-1.10.0.tgz
+    version: 1.10.0
   - annotations:
       artifacthub.io/signKey: |
         fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
@@ -3527,6 +3587,32 @@ entries:
         url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
     apiVersion: v2
     appVersion: 1.3.0
+    created: "2027-01-02T01:18:02.43888818Z"
+    dependencies:
+    - name: regioninfo
+      repository: https://helm.rotational.dev
+      version: 1.2.1
+    description: A service that echos back client information including the geographic
+      information of a server.
+    digest: 8875e17faccd751f00bfb1696e4d46dda3b5d7017c688ac3a4a6f4f264482963
+    home: https://rotational.io
+    icon: https://rotational.io/img/favicon.png
+    maintainers:
+    - email: support@rotational.io
+      name: rotationalio
+    name: geoping
+    sources:
+    - https://github.com/rotationalio/geoping
+    type: application
+    urls:
+    - https://github.com/rotationalio/helm-charts/releases/download/geoping-1.6.0/geoping-1.6.0.tgz
+    version: 1.6.0
+  - annotations:
+      artifacthub.io/signKey: |
+        fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
+        url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
+    apiVersion: v2
+    appVersion: 1.3.0
     created: "2027-01-01T20:42:28.123568038Z"
     dependencies:
     - name: regioninfo
@@ -3640,6 +3726,33 @@ entries:
     - https://github.com/rotationalio/helm-charts/releases/download/geoping-1.3.0/geoping-1.3.0.tgz
     version: 1.3.0
   honu:
+  - annotations:
+      artifacthub.io/signKey: |
+        fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
+        url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
+    apiVersion: v2
+    appVersion: 0.9.1
+    created: "2027-01-02T01:18:02.688828827Z"
+    dependencies:
+    - name: telemetry
+      repository: https://helm.rotational.dev
+      version: 1.0.0
+    description: Adaptive consistency replication with reinforcement learning for
+      large scale globally distributed storage
+    digest: f3894805be31a9e4da575d95671e73f9fcd74ab036b38ea5d75e43ed316f4812
+    home: https://honudb.dev/
+    icon: https://honudb.dev/favicon/favicon-96x96.png
+    maintainers:
+    - email: support@rotational.io
+      name: rotationalio
+    name: honu
+    sources:
+    - https://github.com/rotationalio/honu
+    - https://github.com/rotationalio/pyhonu
+    type: application
+    urls:
+    - https://github.com/rotationalio/helm-charts/releases/download/honu-0.11.0/honu-0.11.0.tgz
+    version: 0.11.0
   - annotations:
       artifacthub.io/signKey: |
         fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
@@ -3962,6 +4075,32 @@ entries:
     - https://github.com/rotationalio/helm-charts/releases/download/opentelemetry-1.0.0/opentelemetry-1.0.0.tgz
     version: 1.0.0
   quarterdeck:
+  - annotations:
+      artifacthub.io/signKey: |
+        fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
+        url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
+    apiVersion: v2
+    appVersion: 0.19.0
+    created: "2027-01-02T01:18:02.891369981Z"
+    dependencies:
+    - name: telemetry
+      repository: https://helm.rotational.dev
+      version: 1.0.0
+    description: Distributed authentication and authorization service for Rotational
+      applications.
+    digest: bfe2a467567361ea799726d597085693fe3e47a61c8299161c0fadf068b6d504
+    home: https://rotational.io
+    icon: https://rotational.io/img/favicon.png
+    maintainers:
+    - email: support@rotational.io
+      name: rotationalio
+    name: quarterdeck
+    sources:
+    - https://github.com/rotationalio/quarterdeck
+    type: application
+    urls:
+    - https://github.com/rotationalio/helm-charts/releases/download/quarterdeck-0.22.0/quarterdeck-0.22.0.tgz
+    version: 0.22.0
   - annotations:
       artifacthub.io/signKey: |
         fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
@@ -4909,6 +5048,26 @@ entries:
         fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
         url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
     apiVersion: v2
+    created: "2027-01-02T01:18:03.104894663Z"
+    description: Configure OpenTelemetry environment variables for your application.
+    digest: 85afa29d31eea0ef06d8b178eeabadbc711ff6b2bf3c35bcda0e34a69b071954
+    home: https://rotational.io
+    icon: https://rotational.io/img/favicon.png
+    maintainers:
+    - email: support@rotational.io
+      name: rotationalio
+    name: telemetry
+    sources:
+    - https://github.com/rotationalio/helm-charts
+    type: library
+    urls:
+    - https://github.com/rotationalio/helm-charts/releases/download/telemetry-1.0.1/telemetry-1.0.1.tgz
+    version: 1.0.1
+  - annotations:
+      artifacthub.io/signKey: |
+        fingerprint: 6269E722CD46D3816B2282F827460CFF74C9198B
+        url: https://keys.openpgp.org/vks/v1/by-fingerprint/6269E722CD46D3816B2282F827460CFF74C9198B
+    apiVersion: v2
     created: "2027-01-01T23:19:15.075999566Z"
     description: Configure OpenTelemetry environment variables for your application.
     digest: 0a0397c69589ee4a0904f02d121d84868af759f32d5963a17b352824b08b31a2
@@ -5001,4 +5160,4 @@ entries:
     urls:
     - https://github.com/rotationalio/helm-charts/releases/download/vanity-1.2.0/vanity-1.2.0.tgz
     version: 1.2.0
-generated: "2027-01-01T23:32:19.143815622Z"
+generated: "2027-01-02T01:18:03.10544257Z"
