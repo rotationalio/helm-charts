@@ -11,16 +11,21 @@ charts/<name>/          one directory per chart
   charts/               built dependency archives (*.tgz, ignored by git)
   values.yaml           defaults, documented with comments
   ci/all-values.yaml    values that ct uses to lint and install the chart
+  tests/                helm-unittest suites, excluded from the package
   templates/            _helpers.tpl, _environment.tpl, workload, service, ingress, NOTES.txt
   README.md             usage and upgrade notes
 .github/workflows/      tests.yaml (pull requests), release.yaml (push to main)
 .github/pull_request_template.md
-.github/ci/             fixtures and setup script for the install test
+.github/ci/             install test fixtures; options and exceptions for the manifest checks
 .github/dependabot.yml  weekly updates for the actions, which are pinned to commit SHAs
 cr.yaml                 chart-releaser configuration (charts are signed)
 artifacthub-repo.yml    Artifact Hub metadata
 scripts/create.sh       creates a chart from a scaffold
 scripts/check-dependencies.sh  rejects unpinned dependencies (CI runs it and its test)
+scripts/install-tools.sh       downloads the pinned check tools into bin/
+scripts/check-templates.sh     runs the helm-unittest suites
+scripts/check-manifests.sh     renders charts with optional settings and checks the output
+.kube-linter.yaml       kube-linter configuration
 starters/<scaffold>/    scaffolds for new charts
 README.md               usage, chart index and developer guide
 cspell.json             spelling configuration and accepted words
@@ -78,14 +83,16 @@ A released version is never republished.
 2. Fill in `description`, `appVersion` and `sources` in `Chart.yaml`.
 3. Write `values.yaml`, the templates, `README.md` and `templates/NOTES.txt`.
 4. Add `ci/all-values.yaml` with enough values to install the chart in an empty cluster. It must not contain real credentials.
-5. Add the chart to the list in the root `README.md`.
-6. Run the checks below.
+5. Add template tests in `tests/`, and an option in `.github/ci/options/<name>/` for each optional setting that the common options do not cover.
+6. Add the chart to the list in the root `README.md`.
+7. Run the checks below.
 
 ## Removing a chart
 
 1. Check the dependency table above. Remove or replace the dependency in every chart that uses this one.
 2. Delete `charts/<name>`.
 3. Remove the chart from the list in the root `README.md` and from the dependency table.
+4. Delete `.github/ci/options/<name>`, and the chart's lines in `.github/ci/known-failures.txt` and `.github/ci/kube-linter-exemptions.txt`.
 
 Versions that were already released stay in the chart repository.
 
@@ -93,7 +100,7 @@ Versions that were already released stay in the chart repository.
 
 1. Compare the application's configuration between the current `appVersion` and the new release: added, renamed, removed and newly required settings, plus changes to ports, probes, storage paths and data formats.
 2. Update the templates, `values.yaml`, `ci/all-values.yaml`, the chart's `README.md` and `templates/NOTES.txt`. Call out breaking changes and data migrations in the README and the pull request.
-3. Bump `version`, and `appVersion` if the application changed.
+3. Bump `version`, and `appVersion` if the application changed. A change to `tests/` also needs a new version.
 4. If you changed a chart that others depend on, its dependents keep the version they pin. Release the change in two steps:
 
    1. Merge the pull request for the shared chart, and wait for the release workflow to publish it.
@@ -134,6 +141,33 @@ ct lint --target-branch main
 Omit `-f` for a chart without `ci/all-values.yaml`. Library charts (`telemetry`) can be linted but not rendered.
 
 `helm template` only renders the default paths. Also render with optional features turned on using `--set` (ingress, TLS, secret references), and read the output.
+
+### Template and manifest checks
+
+These run on every pull request, for every chart. Install the tools once, and again when their versions change, then run the checks:
+
+```sh
+scripts/install-tools.sh     # helm-unittest, kubeconform and kube-linter, into bin/
+scripts/check-templates.sh   # or name charts: scripts/check-templates.sh charts/<name>
+scripts/check-manifests.sh   # likewise
+```
+
+The checks build dependencies with the `rotational` repository added above. `check-manifests.sh` downloads schemas from GitHub. If you change a check script, run its `scripts/test-check-*.sh` too.
+
+**Template tests** are [helm-unittest](https://github.com/helm-unittest/helm-unittest) suites in `charts/<name>/tests/*_test.yaml`. Test conditional logic: required values, `fail` messages and what each setting changes. See `charts/honu/tests` for an example. The first time a chart gets tests, add `/tests/` to its `.helmignore`. Keep the leading slash, which leaves `templates/tests/` in the package.
+
+**Manifest checks** render each chart, and one generated from each scaffold, with its CI values and then with each option added. An option is a values file in `.github/ci/options/common/` (every chart) or `.github/ci/options/<chart>/` (one chart; `check-<scaffold>` for a generated one). Every render must succeed, pass `kubeconform` against the Kubernetes, Traefik, cert-manager and Gateway API schemas, and pass `kube-linter`.
+
+Two files list the exceptions. The check also fails when an exception is no longer needed, so remove the line with your fix.
+
+| File in `.github/ci/` | Each line | Lists |
+|---|---|---|
+| `known-failures.txt` | `<chart> <option>` | renders that fail because of a defect |
+| `kube-linter-exemptions.txt` | `<chart> <check>` | checks that a chart does not pass yet |
+
+Fix a new finding rather than adding an exception. An exemption covers the whole chart, so it also hides later instances of the same problem. A new chart from the `deployment` scaffold does not pass every `kube-linter` check: set its security contexts and resources in `values.yaml`.
+
+Dependabot does not update the tool or schema versions. The tool versions and checksums are in `scripts/install-tools.sh`. The schema commits and Kubernetes version are in `scripts/check-manifests.sh`; when the `helm/kind-action` version changes, set the Kubernetes version to that of its `kind` cluster.
 
 ### Install test
 
